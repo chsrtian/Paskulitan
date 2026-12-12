@@ -9,11 +9,11 @@
 export type GameId =
   | 'henyo'
   | 'raffle'
-  | 'monito'
+  | 'trip'
   | 'gameshow'
   | 'stopdance'
   | 'bringme'
-  | 'bingo'
+  | 'bayong'
   | 'trivia'
   | 'charades'
   | 'party';

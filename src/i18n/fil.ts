@@ -70,6 +70,8 @@ export const fil = {
         'Paikutin! Kung saan tumigil ang palaso, siya ang panalo.',
       ],
     },
+    trip:{name:'Trip to Jerusalem',tagline:'Kulang ng isang upuan. Ikot hanggang tumigil ang tugtog!',about:'Kulang ng isang upuan. Ikot hanggang tumigil ang tugtog!',steps:['Kulang ng isang upuan. Ikot hanggang tumigil ang tugtog!']},
+    bayong:{name:'Pamasko o Bayong',tagline:'Alok ng host o laman ng bayong?',about:'Alok ng host o laman ng bayong?',steps:['Alok ng host o laman ng bayong?']},
     monito: {
       name: 'Monito Monita',
       tagline: 'Sino ang nabunot mo?',
@@ -83,12 +85,7 @@ export const fil = {
     gameshow: {
       name: 'Pinoy Game Show',
       tagline: 'May sagot ka ba?',
-      about: 'Hulaan ang mga sagot sa pisara. Gawa ng laro ang puntos.',
-      steps: [
-        'Hatiin ang lahat sa dalawang team.',
-        'Basahin ang tanong at hulaan ang mga nangungunang sagot.',
-        'Buksan ang mga sagot at idagdag ang puntos.',
-      ],
+      about:'Piliin ang nauna. Buksan ang sagot niya. Unahang maabot ang target.', steps:['Piliin ang nauna. Buksan ang sagot niya. Unahang maabot ang target.'],
     },
     stopdance: {
       name: 'Stop Dance',

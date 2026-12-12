@@ -8,12 +8,12 @@ import type { Kind } from '@/games/night/logic';
 export const NightStage = memo(function NightStage({ kind }: { kind: Kind }) {
   const theater = kind === 'charades',
     quiz = kind === 'gameshow' || kind === 'trivia';
-  const face = theater ? p.sili : kind === 'bringme' || kind === 'bingo' ? p.dahon : p.parol;
+  const face = theater ? p.sili : kind === 'bringme' || kind === 'bayong' ? p.dahon : p.parol;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" importantForAccessibility="no-hide-descendants">
       <Svg viewBox="0 0 340 240" width="100%" height="100%" preserveAspectRatio="none">
         <Rect width="340" height="240" fill={p.gabiDeep} />
-        {kind === 'stopdance' ? (
+        {kind === 'stopdance'||kind==='trip' ? (
           <G>
             {[0, 1, 2, 3].map((i) => (
               <Path
@@ -34,18 +34,6 @@ export const NightStage = memo(function NightStage({ kind }: { kind: Kind }) {
                 opacity={0.7}
               />
             ))}
-          </G>
-        ) : kind === 'monito' ? (
-          <G>
-            <Path d="M12 55 H328 V211 H12Z" fill={p.capizEdge} />
-            <Path d="M12 55 L170 166 328 55" fill={p.capiz} />
-            <Path d="M12 210 L142 120 170 141 198 120 328 210" fill={p.capiz} />
-            <Circle cx={170} cy={137} r={29} fill={p.sili} />
-            <Circle cx={170} cy={137} r={23} stroke={p.parol} strokeWidth={2} fill={p.sili} />
-            <Path
-              d="M170 116 L175 131 191 131 178 141 183 156 170 147 157 156 162 141 149 131 165 131Z"
-              fill={p.parol}
-            />
           </G>
         ) : (
           <>

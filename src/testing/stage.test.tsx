@@ -13,11 +13,11 @@ jest.mock('@/settings/settings-context', () => ({
   useMotionReduced: () => false,
 }));
 jest.setTimeout(30000);
-const kinds: Kind[] = ['henyo', 'charades', 'bringme', 'trivia', 'gameshow', 'bingo', 'stopdance', 'monito'];
+const kinds: Kind[] = ['henyo', 'charades', 'bringme', 'trivia', 'gameshow', 'bayong', 'stopdance', 'trip'];
 const send = jest.fn();
 const props = { send, now: 4000, exit: jest.fn(), reset: jest.fn() };
 function live(k: Kind) {
-  const run = begin({ ...options(k), names: ['Ana', 'Ben'] }, 68);
+  const run = begin({...options(k),prizes:['Secret1','Secret2','Secret3'],rounds:1, names: ['Ana', 'Ben'] }, 68);
   return step(step(run, { type: 'start' }, 0), { type: 'time' }, 3000);
 }
 it.each(kinds)('renders %s setup and active controls at narrow dimensions', async (k) => {
@@ -31,14 +31,13 @@ it.each(kinds)('renders %s setup and active controls at narrow dimensions', asyn
   const s = live(k);
   await ui.rerender(<Stage {...props} s={s} />);
   expect(screen.getByLabelText(t('pause'))).toBeTruthy();
-  if (k === 'monito') {
-    expect(screen.queryByText('Ben')).toBeNull();
-    await fireEvent.press(screen.getByText(t('open')));
-    expect(send).toHaveBeenCalledWith('open');
-    await ui.rerender(<Stage {...props} s={step(s, { type: 'open' }, 5000)} />);
-    expect(screen.getByLabelText(t('read'))).toBeTruthy();
-    expect(screen.queryByText('Ben')).toBeNull();
-  }
+  if(k==='bayong'){expect(screen.queryByText('Secret1')).toBeNull();expect(screen.queryByText('Secret2')).toBeNull();
+    const picked=step(s,{type:'pick',i:1},4600);
+    await ui.rerender(<Stage {...props} s={picked}/>);
+    for(const gift of picked.slots)expect(screen.queryByText(gift)).toBeNull();
+    await ui.rerender(<Stage {...props} s={step(picked,{type:'keep'},5000)}/>);
+    expect(screen.getByText(picked.slots[1])).toBeTruthy();
+    expect(screen.queryByText(picked.slots[0])).toBeNull();}
   if (k === 'gameshow') {
     const answer = current(s)!.answers[0].fil;
     expect(screen.queryByText(answer)).toBeNull();

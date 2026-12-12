@@ -70,6 +70,8 @@ export const en: Dictionary = {
         'Spin! Wherever the pointer stops is the winner.',
       ],
     },
+    trip:{name:'Trip to Jerusalem',tagline:'One fewer chair. Walk until the host pauses.',about:'One fewer chair. Walk until the host pauses.',steps:['One fewer chair. Walk until the host pauses.']},
+    bayong:{name:'Pamasko o Bayong',tagline:'Take the offer or open your woven bag?',about:'Take the offer or open your woven bag?',steps:['Take the offer or open your woven bag?']},
     monito: {
       name: 'Monito Monita',
       tagline: 'Who did you draw?',
@@ -83,12 +85,7 @@ export const en: Dictionary = {
     gameshow: {
       name: 'Pinoy Game Show',
       tagline: 'Can you clear the board?',
-      about: 'Pick the first hand up and award each answer.',
-      steps: [
-        'Split everyone into two teams.',
-        'Read the question and guess the top answers.',
-        'Reveal the answers and add the points.',
-      ],
+      about:'Pick who answered first. Reveal their answer. First to the target wins.', steps:['Pick who answered first. Reveal their answer. First to the target wins.'],
     },
     stopdance: {
       name: 'Stop Dance',

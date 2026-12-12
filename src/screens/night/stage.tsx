@@ -24,14 +24,15 @@ import { findGame, signTones } from '@/catalog/games';
 import { useI18n, useMotionReduced } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
 import { banks } from '@/games/night/content';
-import { ball, current, type Action, type Run } from '@/games/night/logic';
-import { PickRow } from './setup';
+import { isMusic, current, type Action, type Run } from '@/games/night/logic';
+import {Chairs} from '@/illustrations/party';
+import {PrizeStage} from './bayong';
 
 type Props = {
  muted?:boolean;
   s: Run;
   now: number;
-  send: (type: Action['type'], i?: number) => void;
+  send: (type: Action['type'], i?: number,text?:string) => void;
   exit: () => void;
   reset: () => void;
 };
@@ -214,73 +215,6 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
     </View>
   );
 }
-function Bingo({ s, send }: Pick<Props, 's' | 'send'>) {
-  const [i, select] = useState(0),
-    [all, expand] = useState(false);
-  const { lang } = useI18n(),
-    t = translate(lang);
-  const last = s.called.at(-1);
-  const grid = all ? Array.from({ length: 75 }, (_, j) => (j % 5) * 15 + Math.floor(j / 5) + 1) : s.cards[i];
-  return (
-    <>
-      <Txt center bold>
-        {t(s.pattern)} · {s.balls.length} {t('left')}
-      </Txt>
-      <Entrance key={last ?? 0}>
-        <View style={css.ball}>
-          <Txt variant="hero" tone="onAccent" adjustsFontSizeToFit numberOfLines={1}>
-            {last ? ball(last) : '★'}
-          </Txt>
-        </View>
-      </Entrance>
-      <Txt center tone="muted">
-        {s.called.slice(-6, -1).reverse().map(ball).join('  ·  ')}
-      </Txt>
-      <Button fullWidth size="lg" label={t('call')} disabled={!s.balls.length} onPress={() => send('call')} />
-      <PickRow
-        title={t('check')}
-        labels={s.names}
-        at={i}
-        on={(j) => {
-          select(j);
-          expand(false);
-        }}
-      />
-      <View style={{ gap: 4 }}>
-        <View style={css.row}>
-          {'BINGO'.split('').map((l) => (
-            <Txt key={l} style={{ flex: 1 }} variant="title" center tone="accent">
-              {l}
-            </Txt>
-          ))}
-        </View>
-        {Array.from({ length: grid.length / 5 }, (_, r) => (
-          <View key={r} style={css.row}>
-            {grid.slice(r * 5, r * 5 + 5).map((v) => {
-              const on = !v || s.called.includes(v);
-              return (
-                <View key={v} style={[css.cell, { backgroundColor: on ? p.parol : p.gabiRaised }]}>
-                  <Txt bold tone={on ? 'onAccent' : 'default'}>
-                    {on ? '✓' : ''}
-                    {v || '★'}
-                  </Txt>
-                </View>
-              );
-            })}
-          </View>
-        ))}
-      </View>
-      {!all && <Button fullWidth label={t('check') + ' · ' + s.names[i]} onPress={() => send('claim', i)} />}
-      {s.event === 'answer.incorrect' && (
-        <Txt center tone="danger">
-          {t('no')}
-        </Txt>
-      )}
-      <Button variant="secondary" label={all ? t('hide') : t('board')} onPress={() => expand(!all)} />
-      <Txt>{s.called.map(ball).join(' · ')}</Txt>
-    </>
-  );
-}
 export function Stage({ s, send, now, exit, reset,muted }: Props) {
   const { d, lang } = useI18n(),
     t = translate(lang),
@@ -296,8 +230,8 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
     count = s.phase === 'count',
     review = s.phase === 'review',
     final = s.phase === 'final',
-    gift = k === 'monito',
-    dance = k === 'stopdance',
+    gift=k==='bayong',trip=k==='trip',
+    dance=isMusic(k),
     freeze = s.phase === 'freeze',
     acting = k === 'charades' || k === 'henyo';
   const top = Math.max(...s.scores),
@@ -318,13 +252,12 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
                 ? s.names[s.chosen]+' +'+s.awards.at(-1)?.points
                 : '';
   const wide = width > height && acting && s.phase === 'playing';
-  const theme = banks.monito.find((x) => x.id === s.theme)?.text[lang] ?? s.theme;
   const title = d.games[k].name;
   const header = (
     <View style={css.row}>
       <View style={{ flex: 1 }}>
         <Txt tone="accent" bold variant="caption">
-          {title} {dance&&!final?' · '+t('turn')+' '+(s.turn+1):k==='gameshow'&&!final?' · '+t('target')+' '+s.target+' · #'+(s.turn+1):k !== 'bingo' && !final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
+          {title} {dance&&!final?' · '+t('turn')+' '+(s.turn+1):k==='gameshow'&&!final?' · '+t('target')+' '+s.target+' · #'+(s.turn+1):!final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
         </Txt>
         {!final && (acting || k === 'trivia') && (
           <Txt bold>
@@ -362,13 +295,13 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
   if(dance&&!final){
     const songs=s.tracks.length?s.tracks:bundled,track=resolveSong(songs[s.track]),playing=s.phase==='playing';
     const left=s.scores.filter(Boolean).length, won=!s.free&&left===1;
-    const controls=<Button fullWidth size="lg" variant={playing?'danger':'primary'} label={won?t('confirmWin'):playing?'Ⅱ  '+t('stopSong'):'▶  '+t('playSong')} onPress={()=>send(won?'finish':playing?'freeze':'start')}/>;
+    const controls=<Button disabled={trip&&freeze&&!s.eliminated.length} fullWidth size="lg" variant={playing?'danger':'primary'} label={won?t('confirmWin'):playing?'Ⅱ  '+t('stopSong'):'▶  '+t('playSong')} onPress={()=>send(won?'finish':playing?'freeze':'start')}/>;
     return <Screen topInset footer={height>430?controls:undefined} contentContainerStyle={{gap:10}}>
      {header}
      {muted&&<Txt tone="danger" center bold>{t('silent')}</Txt>}
      <View style={[css.face,{backgroundColor:freeze?p.sili:p.dahon,minHeight:185,overflow:'hidden'}]}>
-       {playing&&<><NightStage kind={k}/><Pulse track={track.bpm}/></>}
-       <Txt variant="hero" numberOfLines={1} adjustsFontSizeToFit center>{won?winners[0]:freeze?t('freeze'):playing?t('dance'):t('ready')}</Txt>
+       {trip?<Chairs/>:playing&&<><NightStage kind={k}/><Pulse track={track.bpm}/></>}
+       <Txt variant="hero" numberOfLines={1} adjustsFontSizeToFit center>{won?winners[0]:freeze?(trip?t('sit'):t('freeze')):playing?(trip?t('walk'):t('dance')):t('ready')}</Txt>
        <Bulbs/>
      </View>
      {height<=430&&controls}
@@ -377,13 +310,14 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
       <Txt bold center style={{flex:1}}>{track.title}</Txt>
       <Button accessibilityLabel={t('afterTrack')} variant="ghost" label="▶" onPress={()=>send('track',(s.track+1)%songs.length)}/>
      </View>
-     {s.moves&&playing&&<Txt center>{word}</Txt>}
+     {trip&&<Txt variant="title" center tone="accent">{t('chairs')} · {Math.max(0,left-1)}</Txt>}
+     {!trip&&s.moves&&playing&&<Txt center>{word}</Txt>}
      {!s.free&&<Txt center bold tone="accent">{t('left')} · {left}</Txt>}
      {freeze&&!s.free&&<>
-      {!won&&<><Txt center>{t('outPlayer')}</Txt><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{s.names.map((n,i)=>s.scores[i]?<Button key={i} variant="secondary" label={n} onPress={()=>send('out',i)}/>:null)}</View></>}
+      {!won&&(!trip||!s.eliminated.length)&&<><Txt center>{t('outPlayer')}</Txt><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{s.names.map((n,i)=>s.scores[i]?<Button key={i} variant="secondary" label={n} onPress={()=>send('out',i)}/>:null)}</View></>}
       {s.eliminated.length>0&&<Button variant="ghost" label={d.common.undo+' · '+s.names[s.eliminated.at(-1)!]} onPress={()=>send('undo')}/>}
      </>}
-     {!won&&<Button variant="ghost" label={t('finish')} onPress={()=>Alert.alert(t('finish'),'', [{text:d.common.cancel},{text:d.common.done,onPress:()=>send('finish')}])}/>}
+     {!trip&&!won&&<Button variant="ghost" label={t('finish')} onPress={()=>Alert.alert(t('finish'),'', [{text:d.common.cancel},{text:d.common.done,onPress:()=>send('finish')}])}/>}
     </Screen>
   }
   if (wide)
@@ -427,25 +361,21 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
     >
       {header}
       {k==='gameshow' && !final && !ready && !count && <Scores s={s} active={active} send={send}/>}
-      {ready ? (
+      {gift?<><Bulbs/>{final?<><Txt variant="title" tone="accent" center>{t('results')}</Txt>
+       {s.outcomes.map((o,i)=><Txt key={i} bold center>{o.name} · {o.gift}</Txt>)}</>:<Entrance key={s.turn+':'+s.phase+':'+s.chosen}><View style={{gap:10}}><PrizeStage s={s} send={send}/></View></Entrance>}
+       {review&&!reduced&&<Confetti seed={s.seed+s.turn} width={width} height={height}/>}</>:ready ? (
         <View style={[css.center, { flexGrow: 1 }]}>
           <View style={[css.center, { alignSelf: 'stretch', height: 188, overflow: 'hidden', borderRadius: 22 }]}>
             <NightStage kind={k} />
-            {gift ? null : (
+
               <Entrance>
                 <GameSign game={findGame(k)!} size={94} />
               </Entrance>
-            )}
           </View>
           <Txt center variant="title">
-            {gift ? t('private') : acting ? t('passTo') + ' ' + s.names[side] : k === 'bingo' ? t(s.pattern) : title}
+            {acting ? t('passTo') + ' ' + s.names[side] : title}
           </Txt>
           <Txt center>{t(k)}</Txt>
-          {gift && (
-            <Txt center tone="accent">
-              ₱{s.budget} · {theme}
-            </Txt>
-          )}
         </View>
       ) : count ? (
         <View style={[css.center, { flexGrow: 1 }]}>
@@ -462,16 +392,16 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
             <View style={css.center}>
               <Parol size={90} />
               <Txt variant="title" tone="accent" center>
-                {dance&&!top?t('ended'):gift ? t('closed') : !top ? t('zero') : winners.length > 1 ? t('tie') : t('win')}
+                {dance&&!top?t('ended'):!top ? t('zero') : winners.length > 1 ? t('tie') : t('win')}
               </Txt>
-              {!gift && top > 0 && (
+              {top > 0 && (
                 <Txt variant="display" center display={false} bold>
                   {winners.join(' · ')}
                 </Txt>
               )}
             </View>
           </Entrance>
-          {!gift && !dance &&
+          {!dance &&
             scores.map((x, i) => (
               <Entrance key={i} delay={Math.min(5, i) * 90} zoom={false}>
                 <View style={[css.row, { backgroundColor: p.gabiRaised, borderRadius: 12, padding: 14 }]}>
@@ -484,7 +414,7 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
                 </View>
               </Entrance>
             ))}
-          {!reduced && (top > 0 || gift) && <Confetti width={width} height={height} seed={s.seed} />}
+          {!reduced && (top > 0) && <Confetti width={width} height={height} seed={s.seed} />}
         </>
       ) : (
         <>
@@ -505,36 +435,6 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
               {review && top>=s.target && <Txt center variant="title" tone="accent">★ {winners[0]}</Txt>}
               <Board key={s.chosen} s={s} send={send} />
             </>
-          ) : k === 'bingo' ? (
-            <Bingo s={s} send={send} />
-          ) : gift ? (
-            <View style={[css.center, { flexGrow: 1 }]}>
-              <Txt center>{t('passTo')}</Txt>
-              <Txt center display={false} variant="title" bold>
-                {s.names[s.turn]}
-              </Txt>
-              <Entrance key={s.phase}>
-                <Icon
-                  name={s.phase === 'private' ? 'email-open-heart-outline' : 'email-lock'}
-                  size={104}
-                  color={p.parol}
-                />
-              </Entrance>
-              <Txt tone="accent">
-                ₱{s.budget} · {theme}
-              </Txt>
-              {s.phase === 'private' ? (
-                <>
-                  <Txt>{t('give')}</Txt>
-                  <View style={[css.face, { backgroundColor: p.capiz, alignSelf: 'stretch' }]}>
-                    <Secret word={s.names[s.pairs[s.turn]]} />
-                  </View>
-                  <Button fullWidth label={t('close')} onPress={() => send('close')} />
-                </>
-              ) : (
-                <Button fullWidth size="lg" label={t('open')} onPress={() => send('open')} />
-              )}
-            </View>
           ) : k === 'trivia' ? (
             <>
               <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -580,7 +480,7 @@ export function Stage({ s, send, now, exit, reset,muted }: Props) {
               <Txt variant="title">{t('results')}</Txt>
               {s.log.map((x, i) => (
                 <Txt key={i}>
-                  {x.result} {banks[k].find((c) => c.id === x.id)?.text[lang]}
+                  {x.result} {banks[k==='trip'?'stopdance':k].find((c) => c.id === x.id)?.text[lang]}
                 </Txt>
               ))}
             </>

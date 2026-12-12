@@ -11,7 +11,7 @@ Tagline: *Ang saya ng Paskong Pinoy, nasa isang app!*
 - Visual direction "Pista sa kanto": midnight navy, parol amber, capiz cream; parol, capiz lanterns, festive lights, neighborhood celebrations.
 - Languages: Filipino (default), English, Bisaya. Bisaya copy needs native review.
 - No registration, ads, subscriptions or paid services. Low-end Android first. Expo Go for first device tests.
-- Ten modules, never removed or replaced without owner approval: Pinoy Henyo, Raffle Roulette, Monito Monita, Pinoy Game Show, Stop Dance, Bring Me, Christmas Bingo, Pinoy Trivia, Charades, Party Manager. Unfinished ones show an honest Preview badge and no play button.
+- Ten modules, never removed or replaced without owner approval: Pinoy Henyo, Raffle Roulette, Trip to Jerusalem, Pinoy Game Show, Stop Dance, Bring Me, Pamasko o Bayong, Pinoy Trivia, Charades, Party Manager. Unfinished ones show an honest Preview badge and no play button.
 
 ## Stack (SDK 58)
 

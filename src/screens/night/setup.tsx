@@ -12,11 +12,11 @@ import type { Party } from '@/party/night';
 import type { PartyMember } from '@/party/repository';
 import { parseNames } from '@/games/raffle/logic';
 import { banks, categories, local } from '@/games/night/content';
-import { options, patterns, pool, type Config, type Kind } from '@/games/night/logic';
+import { options, isMusic, pool, type Config, type Kind } from '@/games/night/logic';
 import { useI18n } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
-import { freshSeed } from '@/engine/seed';
-import { createRng } from '@/engine/rng';
+
+
 
 export function PickRow({
   title,
@@ -60,10 +60,10 @@ export function Setup({
   const { lang, d } = useI18n(),
     t = translate(lang);
   const forced = k === 'gameshow' || k === 'charades',
-    personal = ['bingo', 'stopdance', 'monito'].includes(k);
+    personal = ['trip','stopdance','bayong'].includes(k);
   const [c, set] = useState(() => ({ ...options(k), ...previous }));
   const [mode, select] = useState(
-    k==='stopdance'?0:forced || (!personal && party?.games.includes(k) && Object.keys(party.groups).length > 0)
+    isMusic(k)?0:forced || (!personal && party?.games.includes(k) && Object.keys(party.groups).length > 0)
       ? 1
       : personal || k === 'bringme'
         ? 2
@@ -71,6 +71,7 @@ export function Setup({
   );
   const [names, write] = useState(() => guests.map((x) => x.name).join(', '));
   const [teams, rename] = useState(party?.teams.join(', ') ?? 'Parol, Capiz');
+  const [count,setCount]=useState('8');
   const [advanced, show] = useState(false);
   const [error, fail] = useState(false);
   const patch = (p: Partial<Config>) => {
@@ -78,7 +79,7 @@ export function Setup({
     fail(false);
   };
   const nums = (
-    key: 'rounds' | 'seconds' | 'auto' | 'target',
+    key: 'rounds' | 'seconds' | 'target',
     label: string,
     choices: number[],
   ) => (
@@ -89,7 +90,7 @@ export function Setup({
       on={(i) => patch({ [key]: choices[i] })}
     />
   );
-  const toggle = (key: 'music' | 'rapid' | 'voice' | 'moves', label: string) => (
+  const toggle = (key: 'music' | 'rapid' | 'moves', label: string) => (
     <PickRow
       title={label}
       labels={key === 'rapid' ? [t('single'), t('rapid')] : ['OFF', 'ON']}
@@ -97,12 +98,14 @@ export function Setup({
       on={(i) => patch({ [key]: !!i })}
     />
   );
-  const cats = k === 'bingo' ? [] : [...new Set(banks[k].map((x) => x.category))];
-  const themed = k === 'monito',
+  const cats = k==='bayong'||k==='trip'?[] : [...new Set(banks[k].map((x) => x.category))];
+  const themed = k === 'bayong',
     competitive = ['charades', 'henyo', 'trivia'].includes(k);
   const go = () => {
     let players = mode === 0 ? ['★'] : parseNames(mode === 1 ? teams : names);
-    if (k!=='stopdance' && !players.length && !themed && mode !== 1) players = ['A', 'B'];
+    if(k==='trip'&&mode===0)players=Array.from({length:Math.min(100,Number(count)||0)},(_,i)=>t('player')+' '+(i+1));
+    if(themed&&!players.length)players=[t('player')];
+    if(!isMusic(k)&&!players.length&&mode!==1)players=['A','B'];
     const ids = players.map((x) =>
       mode === 1
         ? !party || party.teams.indexOf(x) === -1
@@ -112,7 +115,7 @@ export function Setup({
     );
     const settings = {
       ...c,
-      theme: themed && !c.theme.trim() ? banks.monito[createRng(freshSeed()).int(banks.monito.length)].id : c.theme,
+      prizes:themed?c.prizes.map(x=>x.trim()).filter(Boolean):[],
       free:k==='stopdance'&&mode===0,
       names: players,
       colors: mode === 1 && party ? party.colors : c.colors,
@@ -121,12 +124,12 @@ export function Setup({
       party: party?.id ?? 'home',
     };
     if (
-      ((mode === 1 || themed || (k==='stopdance'&&mode!==0)) && players.length < 2) ||
+      ((mode === 1 || k==='trip' || (k==='stopdance'&&mode!==0)) && players.length < 2) ||
       (k === 'gameshow' && players.length !== 2) ||
-      (k !== 'bingo' && !pool(c).length) ||
+      (!themed&&k!=='trip'&&!pool(c).length) ||
 
       players.length !== new Set(players.map((n) => n.toLowerCase())).size ||
-      (themed && !/^\d{1,6}$/.test(c.budget))
+      (themed && settings.prizes.length<c.rounds+2)
     ) {
       fail(true);
       return;
@@ -155,6 +158,11 @@ export function Setup({
       </View>
       <Txt>{t(k)}</Txt>
       {k==='stopdance' && <PickRow title={t('choose')} labels={[t('free'),t('elimination')]} at={mode===0?0:1} on={i=>select(i*2)}/>}
+      {k==='trip'&&<>
+      <PickRow title={t('choose')} labels={[t('quick'),t('people')]} at={mode===0?0:1} on={i=>select(i*2)}/>
+      {mode===0&&<TextField label={t('people')} value={count} keyboardType="number-pad" maxLength={3} onChangeText={v=>setCount(v.replace(/[^0-9]/g,''))}/>}
+      <Txt center variant="title" tone="accent">{t('chairs')} · {Math.max(0,(mode===0?Math.min(100,Number(count)):parseNames(names).length)-1)}</Txt>
+      </>}
       {allow && <PickRow title={t('choose')} labels={[t('quick'), t('teams'), t('people')]} at={mode} on={select} />}
       {mode !== 0 && (
         <TextField
@@ -177,42 +185,20 @@ export function Setup({
               .join(', ')}
           </Txt>
         ))}
-      {themed ? (
-        <>
-          <TextField
-            label={t('budget')}
-            value={c.budget}
-            keyboardType="number-pad"
-            onChangeText={(budget) => patch({ budget })}
-          />
-          <TextField label={t('gift')} value={c.theme} onChangeText={(theme) => patch({ theme })} />
-          <Button
-            variant="secondary"
-            label={t('random')}
-            onPress={() => patch({ theme: banks.monito[createRng(freshSeed()).int(banks.monito.length)].text[lang] })}
-          />
-        </>
-      ) : (
-        <>
-          {k === 'bingo' && (
-            <>
-              <PickRow
-                title={t('pattern')}
-                labels={patterns.map((p) => t(p))}
-                at={patterns.indexOf(c.pattern)}
-                on={(i) => patch({ pattern: patterns[i] })}
-              />
-              {nums('auto', t('auto'), [0, 5, 10, 15, 30])}
-              {toggle('voice', t('voice'))}
-            </>
-          )}
+      {themed ? <>
+       <TextField label={t('giftList')} multiline style={{minHeight:110}} value={c.prizes.join('\n')} onChangeText={v=>patch({prizes:v.split('\n'),rounds:1})}/>
+       {!!party?.prizes.length&&<Button variant="secondary" label={t('prizes')} onPress={()=>patch({prizes:party.prizes,rounds:1})}/>}
+       {nums('rounds',t('rounds'),Array.from({length:Math.max(1,c.prizes.filter(x=>x.trim()).length-2)},(_,i)=>i+1))}
+       <PickRow title={t('bargain')} labels={[t('simple'),t('offer')]} at={Number(c.bargain)} on={i=>patch({bargain:!!i})}/>
+       {c.bargain&&<TextField label={t('offer')} value={c.offer} onChangeText={offer=>patch({offer})}/>}
+       </> : <>
           {k === 'henyo' && toggle('rapid', d.games.henyo.name)}
-          {k !=='stopdance' && k !== 'gameshow' && k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
+          {!isMusic(k)&&k!=='gameshow' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
           {k === 'gameshow' && nums('target', t('target'), [50,100,150,200])}
-          {k === 'stopdance' && (
+          {isMusic(k) && (
             <>
               <Library c={c} patch={patch}/>
-              {toggle('moves', t('moves'))}
+              {k==='stopdance'&&toggle('moves', t('moves'))}
             </>
           )}
           {(competitive || k === 'bringme') &&
@@ -246,7 +232,7 @@ export function Setup({
             </>
           )}
         </>
-      )}
+      }
     </Screen>
   );
 }

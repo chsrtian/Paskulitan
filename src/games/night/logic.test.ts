@@ -1,4 +1,4 @@
-import { begin, step, options, winning, ball, placements, type Kind, type Run, type Action } from './logic';
+import { begin, step, options, placements, type Kind, type Run, type Action } from './logic';
 import { banks, validate } from './content';
 const play = (kind: Kind, n = 2) =>
   step(
@@ -10,7 +10,7 @@ const live = (kind: Kind, n = 2) => step(play(kind, n), { type: 'time' }, 3000);
 const go = (s: Run, type: Action['type'], i = 0, now = 4000) => step(s, { type, i }, now);
 it('validates all localized decks', () => expect(validate()).toEqual([]));
 it('rejects invalid set ups', () => {
-  expect(() => begin({ ...options('monito'), names: [] }, 1)).toThrow();
+  expect(() => begin({ ...options('trip'), names: [] }, 1)).toThrow();
   expect(() => begin({ ...options('stopdance'), names:['A'] },1)).toThrow();
 });
 it('does not score after expiry, pause or a duplicate answer', () => {
@@ -55,31 +55,31 @@ it('locks trivia and cycles unique questions', () => {
   expect(go(b, 'hit', 1)).toBe(b);
   expect(new Set(a.deck).size).toBe(banks.trivia.length);
 });
-it('deals valid unique cards and exhausts a 75 ball cage', () => {
-  let a = live('bingo');
-  for (const card of a.cards) {
-    expect(new Set(card).size).toBe(25);
-    card.forEach((v, i) => expect(i === 12 ? v === 0 : ball(v)[0] === 'BINGO'[i % 5]).toBe(true));
-    expect(winning(card, [], 'blackout')).toBe(false);
-  }
-  for (let i = 0; i < 75; i++) a = go(a, 'call', 0, 4000 + 1000 * i);
-  expect(new Set(a.called).size).toBe(75);
-  expect(winning(a.cards[0], a.called, 'blackout')).toBe(true);
-  expect(go(a, 'claim', 0, 80000).phase).toBe('final');
+it('requires exactly one elimination per stop, allows undo and protects the winner',()=>{
+ expect(()=>begin({...options('trip'),names:['Ana']},0)).toThrow();
+ let s=live('trip',3);
+ s=go(s,'freeze');expect(go(s,'start')).toBe(s);
+ s=go(s,'out',2);expect(go(s,'out',1)).toBe(s);
+ expect(go(s,'undo').scores).toEqual([1,1,1]);
+ s=go(go(go(s,'start'),'freeze'),'out',0);
+ expect(go(s,'start')).toBe(s);
+ expect(go(s,'finish').scores).toEqual([0,1,0]);
 });
-it('keeps gifts one-to-one and concealed between turns', () => {
-  for (let n = 2; n < 40; n++) {
-    let s = live('monito', n);
-    expect(new Set(s.pairs).size).toBe(n);
-    s.pairs.forEach((x, i) => expect(x).not.toBe(i));
-    for (let i = 0; i < n; i++) {
-      s = go(s, 'open', 0, 4000 + i * 2000);
-      expect(s.phase).toBe('private');
-      s = go(s, 'close', 0, 5000 + i * 2000);
-      expect(go(s, 'open', 0, 5010 + i * 2000)).toBe(s);
-      expect(s.phase).toBe(i === n - 1 ? 'final' : 'playing');
-    }
-  }
+it('locks bayong choices and reveals only the committed gift or accepted offer',()=>{
+ const c={...options('bayong'),rounds:2,prizes:['Tea','Pie','Cake','Fig'],offer:'Jam'};
+ const start=begin(c,7);
+ const pick=go(start,'pick',1);
+ expect(go(pick,'pick',2)).toBe(pick);
+ const offered=step(pick,{type:'offer',text:'Cocoa'},1);
+ const accepted=go(offered,'accept');
+ expect(accepted.outcomes[0].gift).toBe('Cocoa');
+ expect(go(accepted,'keep')).toBe(accepted);
+ const kept=go(JSON.parse(JSON.stringify(pick)),'keep');
+ expect(kept.outcomes[0].gift).toBe(start.slots[1]);
+ const next=go(kept,'next');
+ expect(next.slots).not.toContain(start.slots[1]);
+ expect(go(next,'pick',7)).toBe(next);
+ expect(go(go(go(next,'pick',0),'keep'),'next').phase).toBe('final');
 });
 it('runs freeze cycles with host decisions', () => {
   let s = live('stopdance', 3);

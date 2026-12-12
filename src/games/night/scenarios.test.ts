@@ -1,5 +1,5 @@
 import { banks, local } from './content';
-import { begin, step, options, winning, current, type Config, type Action } from './logic';
+import { begin, step, options, current, type Config, type Action } from './logic';
 function run(config: Partial<Config> & Pick<Config, 'kind'>, seed = 7) {
   let now = 0;
   let s = begin({ ...options(config.kind), ...config }, seed);
@@ -110,17 +110,6 @@ it('requires confirmation even on an exact 100',()=>{
  expect(state().scores).toEqual([0,100]);expect(state().phase).toBe('review');
  expect(act('next').phase).toBe('final');
 });
-it('hides private state on interruption and cannot reopen a closed envelope by repeating close', () => {
-  const { start, act } = run({ kind: 'monito', names: ['A', 'B', 'C'] });
-  const s = start();
-  act('open');
-  expect(act('pause').phase).toBe('playing');
-  expect(act('resume').pairs).toEqual(s.pairs);
-  act('open');
-  const closed = act('close');
-  expect(act('close')).toBe(closed);
-  expect(closed.turn).toBe(1);
-});
 it('keeps music under MC control even after long pauses and allows undo',()=>{
  const {act}=run({kind:'stopdance',names:['A','B','C']});
  expect(act('start').phase).toBe('playing');
@@ -131,23 +120,6 @@ it('keeps music under MC control even after long pauses and allows undo',()=>{
  expect(act('start').phase).toBe('playing');
  expect(act('pause').phase).toBe('ready');
  expect(act('resume').phase).toBe('ready');
-});
-it('allows the free center in lines and both diagonals, rejects near misses', () => {
-  const { start, act, expire } = run({ kind: 'bingo', auto: 5 });
-  const s = start();
-  expect(act('claim', 0).phase).toBe('playing');
-  const card = s.cards[0];
-  for (const [p, ids] of [
-    ['horizontal', [10, 11, 13, 14]],
-    ['vertical', [2, 7, 17, 22]],
-    ['diagonal', [0, 6, 18, 24]],
-    ['diagonal', [4, 8, 16, 20]],
-  ] as const) {
-    const calls = ids.map((i) => card[i]);
-    expect(winning(card, calls, p)).toBe(true);
-    expect(winning(card, calls.slice(1), p)).toBe(false);
-  }
-  expect(expire().called.length).toBe(1);
 });
 it('keeps the expected content inventory and ids', () => {
   expect(Object.fromEntries(Object.entries(banks).map(([k, c]) => [k, c.length]))).toEqual({

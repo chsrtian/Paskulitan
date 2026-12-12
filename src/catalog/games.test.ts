@@ -3,7 +3,7 @@ import { catalog, categories, findGame, gamesIn } from './games';
 describe('catalog', () => {
   it('keeps all ten approved modules', () => {
     expect(catalog.map((g) => g.id).sort()).toEqual(
-      ['bingo', 'bringme', 'charades', 'gameshow', 'henyo', 'monito', 'party', 'raffle', 'stopdance', 'trivia'].sort(),
+      ['bayong', 'bringme', 'charades', 'gameshow', 'henyo', 'trip', 'party', 'raffle', 'stopdance', 'trivia'].sort(),
     );
   });
 

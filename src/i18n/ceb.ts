@@ -71,6 +71,8 @@ export const ceb: Dictionary = {
         'Tuyoka! Kung asa mohunong ang udyong, siya ang daog.',
       ],
     },
+    trip:{name:'Trip to Jerusalem',tagline:'Kulang og usa ka lingkuranan. Libot hangtod mohunong ang tukar!',about:'Kulang og usa ka lingkuranan. Libot hangtod mohunong ang tukar!',steps:['Kulang og usa ka lingkuranan. Libot hangtod mohunong ang tukar!']},
+    bayong:{name:'Pamasko o Bayong',tagline:'Tanyag sa host o sulod sa bayong?',about:'Tanyag sa host o sulod sa bayong?',steps:['Tanyag sa host o sulod sa bayong?']},
     monito: {
       name: 'Monito Monita',
       tagline: 'Kinsa imong nabunot?',
@@ -84,12 +86,7 @@ export const ceb: Dictionary = {
     gameshow: {
       name: 'Pinoy Game Show',
       tagline: 'Naa kay tubag?',
-      about: 'Tag-ana ang mga tubag. Hinimo ang puntos.',
-      steps: [
-        'Bahina ang tanan sa duha ka team.',
-        'Basaha ang pangutana ug tag-ana ang mga nag-unang tubag.',
-        'Ablihi ang mga tubag ug idugang ang puntos.',
-      ],
+      about:'Pilia ang nauna. Ablihi ang iyang tubag. Unahay og abot sa tumong.', steps:['Pilia ang nauna. Ablihi ang iyang tubag. Unahay og abot sa tumong.'],
     },
     stopdance: {
       name: 'Stop Dance',

@@ -1,5 +1,21 @@
 import type { Language } from './index';
 const copy = {
+ trip:'Maglakad sa palibot ng matitibay na upuan. Umupo pagpatay ng tugtog. Maglaan ng espasyo. Walang tulakan!/Walk around stable chairs. Sit when the music stops. Leave walking space and never push./Libot sa lig-ong mga lingkuranan. Lingkod inighunong sa tukar. Pagbilin og luna. Ayaw pagdinusoay!',
+ chairs:'Kailangang upuan/Chairs needed/Mga lingkuranan',
+ player:'Kalahok/Player/Magdudula',
+ sit:'UPO!/SIT!/LINGKOD!',
+ walk:'IKOT!/WALK!/LIBOT!',
+ bayong:'Host lang muna! Ilagay ang mga regalo. Hahaluin ang mga ito bago pumili ang kalahok. Salitan sa bawat ikot./Host only. Enter gifts before handing over. Gifts are shuffled before each pick. Players take turns./Host lang una. Isulat ang mga gasa. Sagolon kini sa dili pa mopili. Pulipuli ang mga magdudula.',
+ giftList:'Mga regalo at halaga kung gusto. Isa bawat linya. Tatlo para sa unang ikot at dagdag na isa bawat kasunod./Gifts with optional values, one per line. Three for round one plus one per extra round./Mga gasa ug kantidad kon gusto. Tagsa matag linya. Tulo sa una ug dugang usa kada sunod.',
+ pickBag:'Pili ng bayong!/Pick a bayong!/Pilia ang bayong!',
+ bargain:'Tawaran/Bargaining/Hangyoay',
+ simple:'Bayong lang/Bayong only/Bayong lang',
+ offer:'Alok ng host/Host offer/Tanyag sa host',
+ present:'Ipakita ang alok/Present offer/Ipakita ang tanyag',
+ accept:'Tanggapin ang alok?/Accept the offer?/Dawaton ang tanyag?',
+ keep:'Buksan ang bayong?/Open the bayong?/Ablihan ang bayong?',
+ archive:'Naka-archive/Archived/Gitipigan',
+
  free:'Sayaw lang/Free play/Sayaw lang',
  elimination:'May tanggalan/Elimination/Naay tangtangay',
  stopSong:'Itigil ang tugtog/Pause music/Hunonga ang musika',

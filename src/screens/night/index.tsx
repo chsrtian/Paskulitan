@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { usePreventScreenCapture } from 'expo-screen-capture';
-import * as Speech from 'expo-speech';
+
 import { useRepositories } from '@/db/open';
 import { useI18n, useSettings } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
 import { freshSeed, newId } from '@/engine/seed';
 import { banks } from '@/games/night/content';
-import { begin, step, ball, current, type Config, type Run, type Kind, type Action } from '@/games/night/logic';
+import { begin, step, isMusic, current, type Config, type Run, type Kind, type Action } from '@/games/night/logic';
 import type { GameSession } from '@/engine/session';
 import type { Party } from '@/party/night';
 import type { PartyMember } from '@/party/repository';
@@ -39,10 +39,10 @@ export function valid(value: unknown): value is Run {
     Array.isArray(s.names) &&
     s.names.length > 0 &&
     s.names.length === s.scores?.length &&
-    (s.kind === 'bingo' || Object.hasOwn(banks, s.kind)) &&
+    (s.kind==='bayong'||s.kind==='trip'|| Object.hasOwn(banks, s.kind)) &&
     Array.isArray(s.order) &&
     Array.isArray(s.colors) &&
-    Array.isArray(s.pairs) &&
+
     Array.isArray(s.revealed) &&
     s.names.every((x) => typeof x === 'string' && !!x.trim()) &&
     s.scores.every(Number.isFinite) &&
@@ -50,7 +50,7 @@ export function valid(value: unknown): value is Run {
     Array.isArray(s.roundsPlayed) &&
     Array.isArray(s.log) &&
     ['ready', 'count', 'playing', 'freeze', 'private', 'review', 'final'].includes(s.phase) &&
-    (s.kind === 'bingo' ? s.cards?.length === s.names.length && Array.isArray(s.called) : !!current(s))
+    (s.kind==='bayong'?Array.isArray(s.slots)&&Array.isArray(s.outcomes)&&s.chosen<s.slots.length:s.kind==='trip'||!!current(s))
   );
 }
 export function Night({ kind }: { kind: Kind }) {
@@ -64,7 +64,7 @@ export function Night({ kind }: { kind: Kind }) {
   const [error, fail] = useState(false);
   const [now, setTime] = useState(0);
   const s = save?.state;
-  const dance=kind==='stopdance';
+  const dance=isMusic(kind);
   const [musicError,warn]=useState(false);
   const second=useRef<number|undefined>(undefined);
   const queue = useRef(Promise.resolve());
@@ -96,11 +96,11 @@ export function Night({ kind }: { kind: Kind }) {
     [write, kind,dance],
   );
   const send = useCallback(
-    (type: Action['type'], i?: number, revision?: number) => {
+    (type: Action['type'], i?: number, revision?: number,text?:string) => {
       const g = live.current;
       if (!g || (revision !== undefined && g.state.revision !== revision)) return;
       const at = Date.now(),
-        state = step(g.state, { type, i }, at);
+        state = step(g.state, { type, i,text }, at);
       if (state !== g.state) apply({ ...g, state, seq: g.seq + 1, updatedAt: at });
     },
     [apply],
@@ -117,7 +117,7 @@ export function Night({ kind }: { kind: Kind }) {
           });
       })
       .catch(() => fail(true));
-    preloadSounds(kind==='gameshow'?['show','strike','score','pop','podium']:['right','clock','urgent','pass','end','start','ready']);
+    preloadSounds(kind==='bayong'?['envelope','podium','start']:dance?['freeze','pop','podium']:kind==='gameshow'?['show','strike','score','pop','podium']:['right','clock','urgent','pass','end','start','ready']);
     return () => {
       alive = false;
     };
@@ -170,22 +170,6 @@ export function Night({ kind }: { kind: Kind }) {
   useEffect(()=>{
     if(audible&&kind==='trivia')return music(settings.musicVolume);
   },[audible,kind,settings.musicVolume]);
-  const number = running && s?.voice && settings.soundEnabled ? s.called.at(-1) : undefined;
-  useEffect(() => {
-    if (!number) return;
-    let alive = true;
-    void Speech.getAvailableVoicesAsync()
-      .then((voices) => {
-        const local = voices.filter((v) => /local/i.test(v.identifier) && !/network/i.test(v.identifier));
-        const voice = local.find((v) => v.language.startsWith(lang)) ?? local.find((v) => v.language.startsWith('en'));
-        if (alive && voice) Speech.speak(ball(number), { voice: voice.identifier, language: voice.language });
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-      void Speech.stop().catch(() => {});
-    };
-  }, [number, lang]);
   const beginGame = (c: Config) => {
     if (live.current) return;
     const at = Date.now();
@@ -214,12 +198,12 @@ export function Night({ kind }: { kind: Kind }) {
         setTime(Date.now());
       }
     : undefined;
-  const dispatch = (type: Action['type'], i?: number) => send(type, i, s?.revision);
+  const dispatch = (type: Action['type'], i?: number,text?:string) => send(type, i, s?.revision,text);
   return (
     <>
       <Stack.Screen options={{ title: d.games[kind].name, headerShown: !s }} />
       {running && <Awake />}
-      {s && ['monito', 'charades', 'henyo', 'gameshow'].includes(kind) && <Private />}
+      {(kind==='bayong'||!!s && [ 'charades', 'henyo', 'gameshow'].includes(kind)) && <Private />}
       {error && (
         <Screen topInset>
           <Button label={t('error')} onPress={() => (save ? write(save) : exit())} />
@@ -243,7 +227,7 @@ export function Night({ kind }: { kind: Kind }) {
               onPress={() => update({ soundEnabled: !settings.soundEnabled })}
             />
             <Button variant="secondary" fullWidth label={t('leave')} onPress={exit} />
-            {kind !== 'monito' && (
+            {(
               <Button
                 variant="ghost"
                 label={t('finish')}

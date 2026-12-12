@@ -18,7 +18,7 @@ async function openApp() {
 describe('app flow', () => {
   it('shows all ten modules in Filipino, with gameplay access', async () => {
     await openApp();
-    for (const name of ['Pinoy Henyo', 'Raffle Roulette', 'Monito Monita', 'Pinoy Game Show', 'Stop Dance', 'Bring Me', 'Christmas Bingo', 'Pinoy Trivia', 'Charades', 'Party Manager']) {
+    for (const name of ['Pinoy Henyo', 'Raffle Roulette', 'Trip to Jerusalem', 'Pinoy Game Show', 'Stop Dance', 'Bring Me', 'Pamasko o Bayong', 'Pinoy Trivia', 'Charades', 'Party Manager']) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
     }
     expect(screen.queryByText('PREVIEW')).toBeNull();

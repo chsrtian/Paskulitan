@@ -14,3 +14,7 @@ Next C native picker, music transport and playlist, D through F pending. Build n
 ## C on 7525d92 • Let the MC freeze music and keep a persistent local dance library
 20 tracks rendered, 15628300 bytes. 34 targeted tests, then 4 service checks after removing old loops. Added SDK picker, declared installed file system, asset and linking peers. Corrected picker mock timestamp flagged by tsc.
 Next D replacement games. E and F pending including fresh typecheck and build. Device import and interruptions untested.
+
+## D on a4d0c04 • Replace retired modules with musical chairs and committed Bayong prizes
+42 targeted tests passed including v2 archive integrity and concealed gifts. Typecheck clean. No SQL schema change needed. Old in-progress Show and Dance rounds archived.
+Next E seasonal motion, Trivia and content. F and Android build pending. No ADB target.
