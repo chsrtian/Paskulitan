@@ -61,3 +61,7 @@ Install with `npx expo install` so versions match the SDK. Record the reason in 
 - Reduced motion and mute both respected.
 
 Report which of these were actually run and which still need a physical device.
+
+## Physical party testing
+
+Use a separate QA package for synthetic physical sessions. Scope ADB to the app and check focus before input. Verify the signed upgrade and browser payloads separately. A USB-forwarded receiver is not evidence of Wi-Fi compatibility.

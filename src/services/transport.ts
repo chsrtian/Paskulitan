@@ -1,4 +1,5 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import {trace} from './trace';
 import { resolveSong } from './library';
 
 // One native decoder. A host freeze retains its position. Leaving releases it.
@@ -17,6 +18,7 @@ export function silence(release = false) {
   started = false;
   clearTimeout(timeout);
   try {
+    if(player)trace('PKmusicPause',Date.now());
     player?.pause();
   } catch {}
   if (release) {
@@ -54,6 +56,7 @@ export async function playTrack(id: string, gain: number, onStop: (error: boolea
         return;
       }
       if (s.playing) {
+        if(!started)trace('PKmusicPlaying',Date.now(),p.volume);
         started = true;
         clearTimeout(timeout);
       } else if (started && listening && !s.isBuffering && !s.didJustFinish) stop(false);

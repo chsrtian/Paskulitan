@@ -1,3 +1,4 @@
+import {Live,usePublicPage} from '@/live/display';
 import {useExclusiveMusic} from '@/services/ambience';
 import { router, Stack, usePreventRemove } from 'expo-router';
 import { useCallback, useState, useRef, useEffect } from 'react';
@@ -37,6 +38,7 @@ export function RaffleSpin() {
     return stopAllSounds;
   }, []);
   const [saving, setSaving] = useState(false);
+  const [animation,timing]=useState({start:0,from:0});
   const pending = useRef(false);
   const rotation = useSharedValue(0);
   const spinning = useSharedValue(false);
@@ -94,6 +96,7 @@ export function RaffleSpin() {
       } finally {
         setSaving(false);
       }
+      timing({start:Date.now(),from:from.rotation});
       setState(next);
       playSound('pop');
       haptics.heavy();
@@ -125,6 +128,9 @@ export function RaffleSpin() {
   };
 
   useExclusiveMusic(state.phase!=='idle');
+  usePublicPage({kind:'raffle',title:d.games.raffle.name,phase:state.phase,question:prize,caption:d.spin.eligible+' · '+wheelEntrants.length,
+    wheel:wheelEntrants.length?{names:wheelEntrants.map(x=>x.name),...animation,to:state.rotation,duration:state.phase==='spinning'&&!reduced?motion.spinMs:0}:undefined,
+    winner:state.phase==='revealed'?state.result.draw.entrantName:undefined});
   const canSpin = state.phase === 'idle' && store.eligible.length >= MIN_ENTRANTS;
   const result = state.phase === 'idle' ? null : state.result;
 
@@ -132,7 +138,7 @@ export function RaffleSpin() {
     <View style={styles.root}>
       <Stack.Screen
         options={{
-          title: d.spin.title,
+          title: d.spin.title,headerRight:()=> <Live compact/>,
           headerBackVisible: state.phase !== 'spinning',
           gestureEnabled: state.phase !== 'spinning',
         }}

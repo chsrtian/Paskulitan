@@ -58,3 +58,7 @@ src/screens/<id>/      screen bodies;  src/app/  routes only
 ## Testing
 
 Every reducer action, win condition, tie, minimum and maximum player count, deck exhaustion, and pause/resume has a test. Write the test first (`test-driven-development`).
+
+## Physical party testing
+
+Build an audience projection from a field allowlist. Never send host state or hide secrets only with styling. Default to concealed prompts. Treat the phone as authoritative.

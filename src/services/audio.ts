@@ -1,3 +1,4 @@
+import {trace} from '@/services/trace';
 /**
  * Short, bundled sound effects. All sounds are self-made (scripts/cues.py).
  * Mixes with other apps (a party playlist keeps playing) and never runs in the background.
@@ -65,7 +66,7 @@ function playerFor(name: SoundName): AudioPlayer {
     p = createAudioPlayer(sources[name],{updateInterval:100});
     let playing=false;
     p.addListener('playbackStatusUpdate', status=>{
-      if(status.playing && !playing) console.info('PKplaying',Date.now(),name,volume);
+      if(status.playing && !playing) trace('PKplaying',Date.now(),name,volume);
       playing=status.playing;
     });
     players.set(name, p);
@@ -94,9 +95,9 @@ export function playSound(name: SoundName): void {
     p.volume = volume;
     if (p.currentTime > 0 || p.playing) void p.seekTo(0).catch(() => {});
     p.play();
-    console.info('PKplay',Date.now(),name,volume);
+    trace('PKplay',Date.now(),name,volume);
   } catch {
-    console.warn('PKaudioFailed',name)
+    trace('PKaudioFailed',name)
   }
 }
 

@@ -10,8 +10,10 @@ jest.mock('react-native-safe-area-context', () => ({
 afterEach(() => jest.restoreAllMocks());
 jest.mock('@/settings/settings-context', () => ({
   useI18n: () => ({ d: jest.requireActual<typeof import('@/i18n/fil')>('@/i18n/fil').fil, lang: 'fil' }),
+  useSettings:()=>({settings:jest.requireActual('@/settings/repository').defaultSettings,update:jest.fn()}),
   useMotionReduced: () => false,
 }));
+jest.mock('expo-router',()=>({useFocusEffect:jest.fn()}));
 jest.setTimeout(30000);
 const kinds: Kind[] = ['henyo', 'charades', 'bringme', 'trivia', 'gameshow', 'bayong', 'stopdance', 'trip'];
 const send = jest.fn();

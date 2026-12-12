@@ -1,3 +1,4 @@
+import {Live,usePublicPage} from '@/live/display';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -53,6 +54,9 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
     }, [night, raffle]),
   );
   const p = list[0];
+  usePublicPage({kind:'party',title:d.games.party.name,question:p?.title,
+    scores:[...table(results,true),...table(results,false)].map(x=>({name:x.name,score:x.points})),
+    lines:results.filter(x=>x.phase==='final'&&!x.archived && x.kind!=='monito'&&x.kind!=='bingo').slice(0,4).map(x=>d.games[x.kind].name+' · '+x.scores.join(' – '))});
   if (!p) return error ? <Txt>{t('error')}</Txt> : null;
   const save = (items: Party[]) => {
     set(items);
@@ -88,6 +92,7 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
       <Txt variant="title" tone="accent">
         {p.title}
       </Txt>
+      <Live/>
       {error && <Txt tone="danger">{t('error')}</Txt>}
       <PickRow title={d.party.title} labels={tabs} at={panel} on={tab} />
       {panel === 0 && (

@@ -1,3 +1,5 @@
+import {Live} from '@/live/display';
+import {trace} from '@/services/trace';
 import {useExclusiveMusic} from '@/services/ambience';
 import { router, Stack, usePreventRemove, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -104,7 +106,7 @@ export function Night({ kind }: { kind: Kind }) {
       if(kind==='henyo' && g.phase==='playing' && (initial || g.event==='game.resume')){
         const sec=Math.ceil((g.end-game.updatedAt)/1000);
         const cue=countCue(sec,undefined,false);
-        if(cue){console.info('PKtimer',Date.now(),sec,cue);feedback(cue)}
+        if(cue){trace('PKtimer',Date.now(),sec,cue);feedback(cue)}
       }else feedback(g.event, kind === 'gameshow');
     },
     [write, kind, dance],
@@ -177,7 +179,7 @@ export function Night({ kind }: { kind: Kind }) {
       const at = Date.now(),
         sec = Math.ceil((s.end - at) / 1000);
       if (sec <= 0) {
-        console.info('PKtimer',at,0,s.phase);
+        trace('PKtimer',at,0,s.phase);
         send('time', undefined, s.revision);
         return;
       }
@@ -186,7 +188,7 @@ export function Night({ kind }: { kind: Kind }) {
       second.current = sec;
       setTime(at);
       if (s.phase === 'count') feedback('countdown.tick');
-      else if (kind === 'henyo' || (kind !== 'stopdance' && sec <= 5)){ console.info('PKtimer',Date.now(),sec,cue);feedback(cue); }
+      else if (kind === 'henyo' || (kind !== 'stopdance' && sec <= 5)){ trace('PKtimer',Date.now(),sec,cue);feedback(cue); }
     };
     tick();
     const timer = setInterval(tick, 80);
@@ -236,7 +238,7 @@ export function Night({ kind }: { kind: Kind }) {
   const dispatch = (type: Action['type'], i?: number, text?: string) => send(type, i, s?.revision, text);
   return (
     <>
-      <Stack.Screen options={{ title: d.games[kind].name, headerShown: !s }} />
+      <Stack.Screen options={{ title: d.games[kind].name, headerShown: !s, headerRight:()=> <Live compact/> }} />
       {running && <Awake />}
       {(kind === 'bayong' || (!!s && ['charades', 'henyo', 'gameshow'].includes(kind))) && <Private />}
       {error && (
@@ -253,7 +255,7 @@ export function Night({ kind }: { kind: Kind }) {
             <Txt variant="display" tone="accent">
               {t('pause')}
             </Txt>
-            <Txt>{t(kind)}</Txt>
+            <Txt>{t(kind)}</Txt><Live/>
             {musicError && <Txt tone="danger">{t('badAudio')}</Txt>}
             <Button label={t('resume')} fullWidth size="lg" onPress={() => dispatch('resume')} />
             <Button

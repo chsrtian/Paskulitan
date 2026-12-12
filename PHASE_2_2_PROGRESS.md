@@ -9,3 +9,5 @@ B · after 318de40. Field errors, sample gifts, first player and count. Countdow
 C · after 28bb2a5. 13 carols and seven originals, 16,687,466 bytes, 20 unique decoded AAC verified, menu music and library. Previous playlist IDs mapped. Removed two hash-verified stale WAVs. 15 targeted tests and types passed. USB ready earlier, Wi-Fi unavailable at last check. No build running. Next icons and branding.
 
 D · after 1373f47. Original 64-unit emblems, branding and application credits, existing MIT toqr pinned. 9 catalog and localization tests passed. Phone visual checks pending. Next Live Display then QA build.
+
+E · after d619e88. Native port on private WLAN or explicit loopback QA mode, PIN and token, receiver, host status and public projections. 19 tests across Stage, app flows and secrecy passed. Updated canonical skills and synced. Next run isolated arm64 QA candidate with -PpaskulitanQA then F and G. No phone receiver verified yet.

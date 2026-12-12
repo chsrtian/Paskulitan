@@ -1,5 +1,23 @@
 import type { Language } from './index';
 const copy = {
+ starting:'Binubuksan…/Starting…/Gisugdan…',
+ waiting:'Naghihintay ng manonood/Waiting for receiver/Naghulat sa tiglantaw',
+ connected:'Nakakonekta/Connected/Konektado',
+ lost:'Naputol · naghihintay muli/Connection lost · waiting for reconnect/Naputol · naghulat pag-usab',
+ liveEnded:'Tapos na ang pagbabahagi/Sharing ended/Human na ang pagpaambit',
+ permission:'Suriin ang pahintulot sa network/Check local network access/Susiha ang pagtugot sa network',
+ wifi:'Kumonekta muna sa Wi-Fi/No local Wi-Fi address/Walay lokal nga Wi-Fi address',
+ networkHelp:'Sa iisang Wi-Fi, i-scan o buksan ang URL sa browser at ilagay ang PIN. Larawan lang. Sa telepono ang tunog. Walang encryption ang HTTP. Gumamit ng pribadong network. Titigil kapag lumipat ng app./On the same Wi-Fi, scan or enter the URL and PIN in a browser. Visuals only. Audio stays on the phone. HTTP is unencrypted. Use a trusted network. Leaving the app stops sharing./Sa samang Wi-Fi, i-scan o ablihi ang URL sa browser ug isulod ang PIN. Sa telepono ang tingog. Walay encryption ang HTTP. Gamita ang kasaligan nga network. Mohunong kon mobalhin og app.',
+ startLive:'Ibahagi sa Wi-Fi/Start on Wi-Fi/Ipaambit sa Wi-Fi',
+ usbOnly:'USB lang · pagsubok sa ADB/USB only · ADB test/USB lang · pagsulay sa ADB',
+ endLive:'Itigil ang pagbabahagi/Stop sharing/Hunonga ang pagpaambit',
+ rotateKey:'Palitan ang PIN at URL/New URL and PIN/Bag-ong URL ug PIN',
+ showWord:'Ipakita ang lihim na salita/Show secret word this turn/Ipakita ang tinagong pulong',
+ hideWord:'Itago ang salita/Hide word/Itago ang pulong',
+ mirrorWarn:'Hiwalay ang pag-mirror. Maaaring makita ang mga kontrol at sagot. Depende sa aparato./Mirroring shows the host screen, including controls and possible secrets. Support varies./Makita sa pag-mirror ang mga kontrol ug posibleng tubag. Depende sa aparato.',
+ mirror:'Pag-mirror ng Android/Android screen mirroring/Pag-mirror sa Android',
+ mirrorHelp:'Hanapin ang Cast sa mga setting ng telepono./Look for Cast in phone settings./Pangitaa ang Cast sa mga setting sa telepono.',
+
  credits:'Mga lumang himig at sariling rekording ng Paskulitan/Historical melodies and original Paskulitan recordings/Karaang mga tono ug kaugalingong rekording sa Paskulitan',
 
  background:'Musika sa menu/Menu music/Musika sa menu',

@@ -24,3 +24,18 @@ if (!build.includes('windows-build.cmake')) {
     .replace('// extraPackagerArgs = []', 'extraPackagerArgs = ["--max-workers", "1"]');
 }
 if (build !== readFileSync(path, 'utf8')) writeFileSync(path, build);
+
+// An isolated, offline QA candidate exercises the release runtime without opening the owner's data.
+if(!build.includes('paskulitanQA')){
+ build=build.replace('defaultConfig {',`defaultConfig {
+        if (project.hasProperty("paskulitanQA")) applicationIdSuffix ".qa"`)
+ writeFileSync(path,build)
+}
+const dir='android/app/src/main/java/com/paskulitan/app/';
+const app=dir+'MainApplication.kt';
+const kotlin=readFileSync(app,'utf8');
+if(!kotlin.includes('add(DisplayPackage())')){
+ if(!kotlin.includes('PackageList(this).packages.apply {'))throw Error('Unexpected package registration');
+ writeFileSync(app,kotlin.replace('PackageList(this).packages.apply {','PackageList(this).packages.apply {\n          add(DisplayPackage())'))
+}
+writeFileSync(dir+'Display.kt',readFileSync('native/Display.kt'));

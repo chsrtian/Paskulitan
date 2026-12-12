@@ -1,3 +1,4 @@
+import {trace} from '@/services/trace';
 import {createAudioPlayer,type AudioPlayer} from 'expo-audio';
 import {AppState} from 'react-native';
 import {useEffect} from 'react';
@@ -28,7 +29,7 @@ function sync(){
    p.addListener('playbackStatusUpdate', s=>{
     if(player!==p || !active || exclusive.size)return;
     if(s.error){release(); if(track!==bundled[0]){track=bundled[0];sync()}return}
-    if(s.playing && !started){console.info('PKambient',Date.now(),gain);started=true}
+    if(s.playing && !started){trace('PKambient',Date.now(),gain);started=true}
     if(started && !s.playing && !s.isBuffering && !s.didJustFinish && !p.playing){interrupted=true;release()}
    });
  }

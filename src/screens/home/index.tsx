@@ -1,3 +1,4 @@
+import {Live} from '@/live/display';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -39,6 +40,7 @@ export function Home() {
             <Banderitas width={width} height={60} sag={20} />
           </View>
           <View style={styles.topActions}>
+            <Live compact/>
             <IconButton
               icon="account-group"
               accessibilityLabel={d.home.openParty}

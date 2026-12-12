@@ -1,3 +1,5 @@
+import {project} from '@/live/project';
+import {Live,usePublicPage,useLiveSession} from '@/live/display';
 import { bundled, resolveSong } from '@/services/library';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Alert, AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
@@ -250,6 +252,11 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
     dance = isMusic(k),
     freeze = s.phase === 'freeze',
     acting = k === 'charades' || k === 'henyo';
+  const session=useLiveSession();
+  const [reveal,expose]=useState('');
+  const token=session?session.secret+'-'+s.revision:'';
+  const shown=!!token && reveal===token;
+  usePublicPage({...project(s,lang,shown),title:d.games[k].name});
   const top = Math.max(...s.scores),
     winners = s.names.filter((_, i) => s.scores[i] === top);
   const scores = s.names.map((name, i) => ({ name, score: s.scores[i] })).sort((a, b) => b.score - a.score);
@@ -296,6 +303,7 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
           </Txt>
         </Entrance>
       )}
+      <Live compact shown={shown} reveal={acting&&s.phase==='playing'?()=>expose(shown?'':token):undefined}/>
       {!final && <Button variant="ghost" label="Ⅱ" accessibilityLabel={t('pause')} onPress={() => send('pause')} />}
     </View>
   );
