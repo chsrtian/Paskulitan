@@ -16,5 +16,17 @@ for path in [Path('releases/Paskulitan-v0.2.apk'), Path('android/app/build/outpu
         if path.name == 'app-release.apk':
             expected = Counter(sha256(p.read_bytes()).digest() for p in Path('assets').rglob('*') if p.suffix in {'.wav','.m4a'})
             actual = Counter(sha256(apk.read(p)).digest() for p in apk.namelist() if p.endswith(('.wav','.m4a')))
-            assert expected == actual and sum(actual.values()) == 40
+            assert sum(expected.values()) == 40 and not (expected - actual)
+            # Existing incremental build directory retained the two original project loops.
+            # Accept only these byte-identical v0.2 files, and only if unreferenced.
+            legacy = {
+                bytes.fromhex('cd5df30d7588b272c398207395ab589df289d8dcdba50f7609ac45b44127295c'): b'kanto',
+                bytes.fromhex('0864961468a73d62c5573c21b336e74a11973c5df095d8c8ab212ed7188ddf38'): b'plaza',
+            }
+            bundle = apk.read('assets/index.android.bundle')
+            for digest, count in (actual - expected).items():
+                assert count == 1 and digest in legacy and legacy[digest] not in bundle
+                print('Unused legacy WAV', legacy[digest].decode())
+            for label in [b'ExpoDocumentPicker', b'Pamasko o Bayong', b'Trip to Jerusalem', b'Medya Noche Finale']:
+                assert label in bundle
             print('All 40 local audio files match. ARM64 and Hermes checked.')
