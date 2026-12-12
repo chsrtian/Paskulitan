@@ -113,11 +113,12 @@ export function SettingsScreen() {
             {d.settings.about}
           </Txt>
           <Txt variant="body" tone="muted">
-            {d.settings.aboutBody}
+            Paskulitan{'\n'}Developed by Christian Roble{'\n'}© 2026 Christian Roble. All rights reserved.
           </Txt>
           <Txt variant="caption" tone="muted">
             {f(d.settings.version, { version: Constants.expoConfig?.version ?? '—' })}
           </Txt>
+          <Txt variant="caption" tone="muted">Lilita One · Juan Montoreano · SIL OFL 1.1{'\n'}Material Design Icons · Pictogrammers · Apache 2.0{'\n'}Expo · React Native · toqr · MIT{'\n'}{t('credits')}</Txt>
         </View>
       </View>
     </Screen>

@@ -108,7 +108,7 @@ export function Home() {
         <View style={styles.footer}>
           <Kanto width={width} height={150} />
           <Txt variant="caption" tone="muted" center style={styles.footerText}>
-            {d.home.footer}
+            Developed by Christian Roble{'\n'}© 2026 Christian Roble. All rights reserved.
           </Txt>
         </View>
       </ScrollView>

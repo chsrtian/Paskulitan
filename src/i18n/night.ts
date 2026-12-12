@@ -1,5 +1,7 @@
 import type { Language } from './index';
 const copy = {
+ credits:'Mga lumang himig at sariling rekording ng Paskulitan/Historical melodies and original Paskulitan recordings/Karaang mga tono ug kaugalingong rekording sa Paskulitan',
+
  background:'Musika sa menu/Menu music/Musika sa menu',
  gameMusic:'Musika sa laro/Game music/Musika sa duwa',
  searchMusic:'Maghanap ng awit/Search music/Pangita og kanta',

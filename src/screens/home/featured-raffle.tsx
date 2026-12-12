@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Txt } from '@/components/txt';
-import { MiniWheel } from '@/illustrations/mini-wheel';
+import { Emblem } from '@/illustrations/emblem';
 import { useI18n } from '@/settings/settings-context';
 import { depth, palette, radius, space } from '@/theme';
 
@@ -26,7 +26,7 @@ export function FeaturedRaffle() {
               {d.games.raffle.tagline}
             </Txt>
           </View>
-          <MiniWheel size={96} />
+          <Emblem id="raffle" size={96} />
         </View>
         <Button label={d.home.featuredCta} icon="ferris-wheel" size="lg" fullWidth onPress={() => router.push('/raffle')} />
       </View>

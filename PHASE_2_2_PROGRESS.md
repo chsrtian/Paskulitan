@@ -7,3 +7,5 @@ Authorized Vivo V2556 Android 16 API 36 arm64, 720×1600 at 300 dpi. Installed c
 B · after 318de40. Field errors, sample gifts, first player and count. Countdown, audio telemetry and 20 synthesized effects. Red tests then 19 passed across five suites. 21 WAV verified including focus bed. Physical playback pending isolated build. Next carols and coordinator.
 
 C · after 28bb2a5. 13 carols and seven originals, 16,687,466 bytes, 20 unique decoded AAC verified, menu music and library. Previous playlist IDs mapped. Removed two hash-verified stale WAVs. 15 targeted tests and types passed. USB ready earlier, Wi-Fi unavailable at last check. No build running. Next icons and branding.
+
+D · after 1373f47. Original 64-unit emblems, branding and application credits, existing MIT toqr pinned. 9 catalog and localization tests passed. Phone visual checks pending. Next Live Display then QA build.

@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import {Emblem} from '@/illustrations/emblem';
 import { StyleSheet, View } from 'react-native';
 
 import { signTones, type CatalogEntry } from '@/catalog/games';
@@ -11,7 +11,7 @@ export function GameSign({ game, size = 64 }: { game: CatalogEntry; size?: numbe
     <View style={{ width: size, height: size + depth.edgeSmall }} importantForAccessibility="no-hide-descendants">
       <View style={[styles.layer, { top: depth.edgeSmall, backgroundColor: tone.edge, height: size }]} />
       <View style={[styles.layer, styles.face, { backgroundColor: tone.face, height: size }]}>
-        <MaterialCommunityIcons name={game.icon} size={size * 0.55} color={tone.ink} />
+        <Emblem id={game.id} size={size*.96}/>
       </View>
     </View>
   );
