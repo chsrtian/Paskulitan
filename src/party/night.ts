@@ -18,14 +18,16 @@ export type Party = ReturnType<typeof newParty>;
 export function assign(ids: string[], count: number, seed: number) {
   return Object.fromEntries(shuffle(ids, createRng(seed)).map((id, i) => [id, i % count]));
 }
-export type Summary = Pick<
-  Run,
-  'party' | 'names' | 'ids' | 'scores' | 'team' | 'phase' | 'turn' | 'roundsPlayed'
-> & {kind:Run['kind']|'monito'|'bingo';outcomes?:Run['outcomes'];archived?:boolean};
+export type Summary = Pick<Run, 'party' | 'names' | 'ids' | 'scores' | 'team' | 'phase' | 'turn' | 'roundsPlayed'> & {
+  kind: Run['kind'] | 'monito' | 'bingo';
+  outcomes?: Run['outcomes'];
+  archived?: boolean;
+};
 export function table(history: Summary[], team: boolean) {
   const rows = new Map<string, { name: string; points: number }>();
   for (const s of history) {
-    if (s.phase !== 'final' || s.team !== team || s.kind === 'monito'||s.kind==='bayong' || s.names.length < 2) continue;
+    if (s.phase !== 'final' || s.team !== team || s.kind === 'monito' || s.kind === 'bayong' || s.names.length < 2)
+      continue;
     const awards = placements(s.scores);
     s.ids.forEach((id, i) =>
       rows.set(id, { name: rows.get(id)?.name ?? s.names[i], points: (rows.get(id)?.points ?? 0) + awards[i] }),
@@ -48,12 +50,28 @@ export function nightRepository(db: SqlDatabase) {
         [id],
       );
       return rows
-        .map(r=>{
-          const state=JSON.parse(r.state_json);
-          const archived=state?.kind==='monito'||state?.kind==='bingo'||(state?.phase!=='final'&&((state?.kind==='gameshow'&&!state.awards)||(state?.kind==='stopdance'&&!state.tracks)));
-          if(state?.kind==='monito')return {kind:state.kind,phase:state.phase,party:id,team:false,turn:0,roundsPlayed:[],names:[],scores:[],ids:[],archived:true} as Summary;
-          const {kind,phase,party,team,names,scores,ids,turn,roundsPlayed,outcomes}=state??{};
-          return {kind,phase,party,team,names,scores,ids,turn,roundsPlayed,outcomes,archived} as Summary;
+        .map((r) => {
+          const state = JSON.parse(r.state_json);
+          const archived =
+            state?.kind === 'monito' ||
+            state?.kind === 'bingo' ||
+            (state?.phase !== 'final' &&
+              ((state?.kind === 'gameshow' && !state.awards) || (state?.kind === 'stopdance' && !state.tracks)));
+          if (state?.kind === 'monito')
+            return {
+              kind: state.kind,
+              phase: state.phase,
+              party: id,
+              team: false,
+              turn: 0,
+              roundsPlayed: [],
+              names: [],
+              scores: [],
+              ids: [],
+              archived: true,
+            } as Summary;
+          const { kind, phase, party, team, names, scores, ids, turn, roundsPlayed, outcomes } = state ?? {};
+          return { kind, phase, party, team, names, scores, ids, turn, roundsPlayed, outcomes, archived } as Summary;
         })
         .filter(
           (s) =>

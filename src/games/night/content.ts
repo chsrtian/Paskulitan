@@ -1,4 +1,5 @@
 import type { Language } from '@/i18n';
+import { kulitan } from './kulitan';
 import { words } from './words';
 import { extra } from './extra';
 import { quiz } from './quiz';
@@ -33,6 +34,7 @@ export const categories = {
   school: 'Paaralan/School/Eskwelahan',
   wear: 'Suot/Clothing/Sul-ob',
   colors: 'Kulay/Colors/Kolor',
+  kulitan: 'Kulitan/Party antics/Kulitan',
   combo: 'Tambalan/Combos/Pares',
   history: 'Kasaysayan/History/Kasaysayan',
   language: 'Wika/Language/Pinulongan',
@@ -52,7 +54,7 @@ export const banks: Record<Deck, Card[]> = {
 };
 // Category + level + append-only position. Never reorder a published group.
 const indices = new Map<string, number>();
-for (const line of (words + '\n' + quiz + '\n' + extra).trim().split('\n')) {
+for (const line of (words + '\n' + quiz + '\n' + extra + '\n' + kulitan).trim().split('\n')) {
   if (!line.trim()) continue;
   const [header, ...items] = line.trim().split('|');
   const [key, category, level, source = ''] = header.split(' ');

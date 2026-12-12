@@ -8,6 +8,7 @@ import { Chip } from '@/components/chip';
 import { IconButton } from '@/components/icon-button';
 import { Txt } from '@/components/txt';
 import { Banderitas } from '@/illustrations/banderitas';
+import { Season } from '@/illustrations/season';
 import { Kanto } from '@/illustrations/kanto';
 import { Parol } from '@/illustrations/parol';
 import { useI18n } from '@/settings/settings-context';
@@ -30,6 +31,7 @@ export function Home() {
         { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right },
       ]}
     >
+      <Season />
       <ScrollView>
         {/* Hero: the street at night, flags overhead, a parol in the window. */}
         <View style={styles.hero}>
@@ -68,6 +70,7 @@ export function Home() {
               </Txt>
             </View>
             <View style={styles.heroParol} pointerEvents="none">
+              <Season glow />
               <Parol size={compact ? 84 : 104} />
             </View>
           </View>
@@ -95,9 +98,11 @@ export function Home() {
         </ScrollView>
 
         <View style={styles.list}>
-          {games.map((g) => (
-            <GameRow key={g.id} game={g} />
-          ))}
+          {games
+            .filter((g) => g.id !== 'raffle')
+            .map((g) => (
+              <GameRow key={g.id} game={g} />
+            ))}
         </View>
 
         <View style={styles.footer}>
@@ -126,7 +131,7 @@ const styles = StyleSheet.create({
   heroText: { flex: 1, gap: 2 },
   heroParol: { marginBottom: -space.xs },
   section: { paddingHorizontal: space.md, paddingTop: space.sm },
-  gamesHeader: { paddingHorizontal: space.md, paddingTop: space.xl, paddingBottom: space.sm },
+  gamesHeader: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.sm },
   chips: { paddingHorizontal: space.md, gap: space.xs, paddingBottom: space.sm },
   list: { paddingHorizontal: space.md, paddingTop: space.xs },
   footer: { marginTop: space.xl },

@@ -8,7 +8,7 @@ import { Confetti } from '@/components/confetti';
 import { Txt } from '@/components/txt';
 import { Banderitas } from '@/illustrations/banderitas';
 import { Parol } from '@/illustrations/parol';
-import { useI18n, useMotionReduced } from '@/settings/settings-context';
+import { useSettings, useI18n, useMotionReduced } from '@/settings/settings-context';
 import { colors, fonts, palette, space } from '@/theme';
 
 interface WinnerRevealProps {
@@ -25,7 +25,8 @@ export function WinnerReveal({ name, prize, seed, canSpinAgain, onSpinAgain, onF
   const reduced = useMotionReduced();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [confetti, setConfetti] = useState(!reduced);
+  const { settings } = useSettings();
+  const [confetti, setConfetti] = useState(!reduced && settings.festive);
   const hideConfetti = useCallback(() => setConfetti(false), []);
 
   useEffect(() => {
@@ -46,7 +47,12 @@ export function WinnerReveal({ name, prize, seed, canSpinAgain, onSpinAgain, onF
       style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.md }]}
       accessibilityViewIsModal
     >
-      <Pressable style={StyleSheet.absoluteFill} onPress={hideConfetti} accessibilityElementsHidden importantForAccessibility="no" />
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={hideConfetti}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
       <View pointerEvents="none">
         <Banderitas width={width} height={64} sag={18} />
       </View>
@@ -77,7 +83,13 @@ export function WinnerReveal({ name, prize, seed, canSpinAgain, onSpinAgain, onF
       </View>
       <View style={styles.actions}>
         {canSpinAgain && <Button label={d.spin.spinAgain} icon="refresh" size="lg" fullWidth onPress={onSpinAgain} />}
-        <Button label={d.spin.finish} variant={canSpinAgain ? 'secondary' : 'primary'} size="lg" fullWidth onPress={onFinish} />
+        <Button
+          label={d.spin.finish}
+          variant={canSpinAgain ? 'secondary' : 'primary'}
+          size="lg"
+          fullWidth
+          onPress={onFinish}
+        />
       </View>
       {confetti && <Confetti width={width} height={height} seed={seed} onDone={hideConfetti} />}
     </Animated.View>

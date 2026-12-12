@@ -78,59 +78,70 @@ it('plays missions through a timeout and a skip', () => {
   expect(state().phase).toBe('final');
   expect(state().scores).toEqual([1, 1]);
 });
-it.each([100,101])('keeps a score ledger across boards up to %i', target=>{
- const {start,act,state}=run({kind:'gameshow',target,rounds:1});
- const first=current(start())!;
- const scores=[0,0];
- act('select',1);
- expect(act('strike').scores).toEqual(scores);
- first.points.forEach((v,i)=>{
- const id=1-i%2;
- act('select',id);scores[id]+=v;
- expect(act('hit',i).scores).toEqual(scores);
- });
- expect(state().phase).toBe('review');
- act('next');const second=current(start())!;
- expect(state().scores).toEqual(scores);
- expect(state().chosen).toBe(-1);
- act('select',1);
- for(let i=0;i<second.points.length && scores[1]<target;i++){
- scores[1]+=second.points[i];act('hit',i);
- }
- expect(state().phase).toBe('review');
- const undo=act('undo');expect(undo.scores[1]).toBeLessThan(target);
- act('hit',undo.revealed.length);
- expect(act('next').phase).toBe('final');
- const final=state();expect(act('next')).toBe(final);expect(final.scores).toEqual(scores);
+it.each([100, 101])('keeps a score ledger across boards up to %i', (target) => {
+  const { start, act, state } = run({ kind: 'gameshow', target, rounds: 1 });
+  const first = current(start())!;
+  const scores = [0, 0];
+  act('select', 1);
+  expect(act('strike').scores).toEqual(scores);
+  first.points.forEach((v, i) => {
+    const id = 1 - (i % 2);
+    act('select', id);
+    scores[id] += v;
+    expect(act('hit', i).scores).toEqual(scores);
+  });
+  expect(state().phase).toBe('review');
+  act('next');
+  const second = current(start())!;
+  expect(state().scores).toEqual(scores);
+  expect(state().chosen).toBe(-1);
+  act('select', 1);
+  for (let i = 0; i < second.points.length && scores[1] < target; i++) {
+    scores[1] += second.points[i];
+    act('hit', i);
+  }
+  expect(state().phase).toBe('review');
+  const undo = act('undo');
+  expect(undo.scores[1]).toBeLessThan(target);
+  act('hit', undo.revealed.length);
+  expect(act('next').phase).toBe('final');
+  const final = state();
+  expect(act('next')).toBe(final);
+  expect(final.scores).toEqual(scores);
 });
-it('requires confirmation even on an exact 100',()=>{
- const {start,act,state}=run({kind:'gameshow'});
- const c=current(start())!;act('select',1);
- c.answers.forEach((_,i)=>act('hit',i));
- expect(state().scores).toEqual([0,100]);expect(state().phase).toBe('review');
- expect(act('next').phase).toBe('final');
+it('requires confirmation even on an exact 100', () => {
+  const { start, act, state } = run({ kind: 'gameshow' });
+  const c = current(start())!;
+  act('select', 1);
+  c.answers.forEach((_, i) => act('hit', i));
+  expect(state().scores).toEqual([0, 100]);
+  expect(state().phase).toBe('review');
+  expect(act('next').phase).toBe('final');
 });
-it('keeps music under MC control even after long pauses and allows undo',()=>{
- const {act}=run({kind:'stopdance',names:['A','B','C']});
- expect(act('start').phase).toBe('playing');
- expect(act('time').phase).toBe('playing');
- expect(act('freeze').phase).toBe('freeze');
- expect(act('out',0).scores).toEqual([0,1,1]);
- expect(act('undo').scores).toEqual([1,1,1]);
- expect(act('start').phase).toBe('playing');
- expect(act('pause').phase).toBe('ready');
- expect(act('resume').phase).toBe('ready');
+it('keeps music under MC control even after long pauses and allows undo', () => {
+  const { act } = run({ kind: 'stopdance', names: ['A', 'B', 'C'] });
+  expect(act('start').phase).toBe('playing');
+  expect(act('time').phase).toBe('playing');
+  expect(act('freeze').phase).toBe('freeze');
+  expect(act('out', 0).scores).toEqual([0, 1, 1]);
+  expect(act('undo').scores).toEqual([1, 1, 1]);
+  expect(act('start').phase).toBe('playing');
+  expect(act('pause').phase).toBe('ready');
+  expect(act('resume').phase).toBe('ready');
 });
 it('keeps the expected content inventory and ids', () => {
   expect(Object.fromEntries(Object.entries(banks).map(([k, c]) => [k, c.length]))).toEqual({
     henyo: 315,
-    bringme: 150,
+    bringme: 210,
     charades: 200,
     gameshow: 60,
     monito: 30,
     stopdance: 25,
     trivia: 150,
   });
+  const funny = banks.bringme.filter((x) => x.category === 'kulitan');
+  expect(funny).toHaveLength(60);
+  for (const lang of ['fil', 'ceb', 'en'] as const) expect(new Set(funny.map((x) => x.text[lang])).size).toBe(60);
   const all = Object.values(banks).flat();
   expect(new Set(all.map((c) => c.id)).size).toBe(all.length);
   expect(local('Tao/People/Tawo').ceb).toBe('Tawo');

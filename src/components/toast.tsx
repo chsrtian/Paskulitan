@@ -29,9 +29,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timer.current = setTimeout(() => setToast(null), DURATION_MS);
   }, []);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const value = useMemo(() => show, [show]);
 
@@ -90,8 +93,6 @@ const styles = StyleSheet.create({
     paddingRight: space.xs,
     borderRadius: radius.md,
     backgroundColor: palette.capizMuted,
-
-
   },
   warning: { backgroundColor: palette.parol },
   message: { flex: 1, color: palette.tinta, paddingVertical: space.sm },

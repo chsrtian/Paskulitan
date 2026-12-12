@@ -21,7 +21,7 @@ export function segmentTones(count: number): number[] {
   return tones;
 }
 
-import {box,labelFor} from '../geometry';
+import { box, labelFor } from '../geometry';
 const R = 100; // drawing radius in viewBox units
 
 /** Static drawing of the segments. Memoized: spinning never re-renders it, only the transform moves. */
@@ -49,14 +49,14 @@ const Segments = memo(function Segments({ entrants }: { entrants: readonly Entra
             <Path d={d} fill={tone.face} stroke={palette.gabiDeep} strokeWidth={0.8} />
             {fontSize > 0 && (
               <SvgText
-                x={mid>90?-90:90}
+                x={mid > 90 ? -90 : 90}
                 y={fontSize * 0.35}
                 fontSize={fontSize}
                 fontWeight="bold"
                 fontFamily={fonts.bodyBold}
                 fill={tone.ink}
-                textAnchor={mid>90?"start":"end"}
-                transform={`rotate(${mid>90?mid+180:mid})`}
+                textAnchor={mid > 90 ? 'start' : 'end'}
+                transform={`rotate(${mid > 90 ? mid + 180 : mid})`}
               >
                 {labelFor(e.name, n)}
               </SvgText>
@@ -79,19 +79,31 @@ export function Wheel({ entrants, rotation, size, accessibilityLabel }: WheelPro
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get()}deg` }] }));
   const bulbs = 20;
 
-
   return (
-    <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+    <View
+      style={{ width: size, height: size }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+    >
       {/* Marquee rim: static, so only the segment disc moves. */}
       <Svg width={size} height={size} viewBox={box} style={styles.abs}>
         <Circle r={116} fill={palette.parolEdge} />
         <Circle r={110} fill={palette.gabiDeep} />
         {Array.from({ length: bulbs }, (_, i) => {
           const a = (i / bulbs) * 2 * Math.PI;
-          return <Circle key={i} cx={113 * Math.cos(a)} cy={113 * Math.sin(a)} r={3.6} fill={i % 2 ? palette.capiz : palette.parol} />;
+          return (
+            <Circle
+              key={i}
+              cx={113 * Math.cos(a)}
+              cy={113 * Math.sin(a)}
+              r={3.6}
+              fill={i % 2 ? palette.capiz : palette.parol}
+            />
+          );
         })}
       </Svg>
-      <Animated.View style={[styles.disc, { width: size, height: size, top:0,left:0 }, spinStyle]}>
+      <Animated.View style={[styles.disc, { width: size, height: size, top: 0, left: 0 }, spinStyle]}>
         <Svg width={size} height={size} viewBox={box}>
           <Segments entrants={entrants} />
         </Svg>

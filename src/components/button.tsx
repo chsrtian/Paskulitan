@@ -4,13 +4,14 @@ import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import type { IconName } from '@/catalog/games';
 import { playSound } from '@/services/audio';
 import { haptics } from '@/services/haptics';
-import { colors, depth, fonts, palette, radius, space, touch } from '@/theme';
+import { colors, depth, palette, radius, space, touch } from '@/theme';
 import { Txt } from './txt';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
+  readable?: boolean;
   variant?: Variant;
   size?: 'md' | 'lg';
   icon?: IconName;
@@ -28,7 +29,17 @@ const looks: Record<Variant, { face: string; edge: string; ink: string }> = {
  * Tactile "signboard" button: a solid face sitting on an offset edge. Pressing pushes the
  * face down onto the edge, so feedback is instant and costs no animation frames.
  */
-export function Button({ label, variant = 'primary', size = 'md', icon, fullWidth, disabled, onPressIn, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  readable,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  fullWidth,
+  disabled,
+  onPressIn,
+  ...rest
+}: ButtonProps) {
   const look = disabled ? { face: palette.gabiRaised, edge: palette.gabiDeep, ink: colors.textMuted } : looks[variant];
   const height = size === 'lg' ? touch.primary : 56;
   const edge = variant === 'ghost' ? 0 : depth.edge;
@@ -40,7 +51,8 @@ export function Button({ label, variant = 'primary', size = 'md', icon, fullWidt
       disabled={disabled}
       hitSlop={4}
       onPressIn={(e) => {
-        if (variant === 'primary') haptics.tap(); else playSound('touch');
+        if (variant === 'primary') haptics.tap();
+        else playSound('touch');
         onPressIn?.(e);
       }}
       style={[styles.root, { paddingBottom: edge }, fullWidth && styles.full]}
@@ -63,9 +75,9 @@ export function Button({ label, variant = 'primary', size = 'md', icon, fullWidt
             {icon && <MaterialCommunityIcons name={icon} size={size === 'lg' ? 26 : 22} color={look.ink} />}
             <Txt
               variant="label"
-              display
+              display={!readable}
+              bold={readable}
               style={[styles.label, { color: look.ink, fontSize: size === 'lg' ? 24 : 20 }]}
-              
             >
               {label}
             </Txt>
@@ -90,5 +102,5 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   ghostPressed: { backgroundColor: palette.hairline },
-  label: { fontFamily: fonts.display, textAlign: 'center', flexShrink: 1 },
+  label: { textAlign: 'center', flexShrink: 1 },
 });

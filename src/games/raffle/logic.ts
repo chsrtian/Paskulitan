@@ -36,14 +36,17 @@ export interface Draw {
 // ---------- names ----------
 
 export function normalizeName(raw: string): string {
-  return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH).trim();
+  return Array.from(raw.normalize('NFC').replace(/\s+/g, ' ').trim()).slice(0, MAX_NAME_LENGTH).join('').trim();
 }
 
 const nameKey = (name: string) => normalizeName(name).toLocaleLowerCase();
 
 /** Splits pasted text on new lines, commas and semicolons. */
 export function parseNames(input: string): string[] {
-  return input.split(/[\n,;]+/).map(normalizeName).filter((n) => n.length > 0);
+  return input
+    .split(/[\n,;]+/)
+    .map(normalizeName)
+    .filter((n) => n.length > 0);
 }
 
 /** Which of `candidates` are new, and which already exist (case-insensitive). */

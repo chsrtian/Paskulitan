@@ -63,7 +63,12 @@ export function SettingsScreen() {
           value={settings.soundEnabled}
           onChange={(v) => update({ soundEnabled: v })}
         />
-        <Button variant="secondary" label={translate(lang)('preview')} disabled={!settings.soundEnabled||!settings.fxVolume} onPress={()=>playSound('right')}/>
+        <Button
+          variant="secondary"
+          label={translate(lang)('preview')}
+          disabled={!settings.soundEnabled || !settings.fxVolume}
+          onPress={() => playSound('right')}
+        />
         {(['musicVolume', 'fxVolume'] as const).map((key, i) => (
           <View key={key}>
             <Txt>
@@ -86,6 +91,11 @@ export function SettingsScreen() {
           hint={d.settings.hapticsHint}
           value={settings.hapticsEnabled}
           onChange={(v) => update({ hapticsEnabled: v })}
+        />
+        <ToggleRow
+          label={translate(lang)('festive')}
+          value={settings.festive}
+          onChange={(festive) => update({ festive })}
         />
         <ToggleRow
           label={d.settings.reduceMotion}

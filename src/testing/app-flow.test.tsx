@@ -11,18 +11,31 @@ async function openApp() {
   const r = await renderRouter('./src/app', { initialUrl: '/' });
   // Wait for the database, settings and the brand splash to finish.
   await waitFor(() => expect(screen.getByText('Simulan ang Raffle')).toBeTruthy(), { timeout: 10_000 });
-  await waitFor(() => expect(screen.queryByText('Ang saya ng Paskong Pinoy, nasa isang app!', { exact: true })).toBeTruthy());
+  await waitFor(() =>
+    expect(screen.queryByText('Ang saya ng Paskong Pinoy, nasa isang app!', { exact: true })).toBeTruthy(),
+  );
   return r;
 }
 
 describe('app flow', () => {
   it('shows all ten modules in Filipino, with gameplay access', async () => {
     await openApp();
-    for (const name of ['Pinoy Henyo', 'Raffle Roulette', 'Trip to Jerusalem', 'Pinoy Game Show', 'Stop Dance', 'Bring Me', 'Pamasko o Bayong', 'Pinoy Trivia', 'Charades', 'Party Manager']) {
+    for (const name of [
+      'Pinoy Henyo',
+      'Raffle Roulette',
+      'Trip to Jerusalem',
+      'Pinoy Game Show',
+      'Stop Dance',
+      'Bring Me',
+      'Pamasko o Bayong',
+      'Pinoy Trivia',
+      'Charades',
+      'Party Manager',
+    ]) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
     }
     expect(screen.queryByText('PREVIEW')).toBeNull();
-    expect(screen.getAllByText('LARO NA')).toHaveLength(10);
+    expect(screen.queryByText('LARO NA')).toBeNull();
   });
 
   it('opens Henyo and conceals the first word until ready', async () => {
@@ -70,27 +83,27 @@ describe('app flow', () => {
   });
 
   it('launches from Party Manager, saves an interrupted match and resumes it concealed', async () => {
-    const r=await openApp()
-    await fireEvent.press(screen.getByLabelText('Party Manager'))
-    await waitFor(()=>expect(r.getPathname()).toBe('/party'))
-    await fireEvent.changeText(await screen.findByLabelText('Pangalan ng bisita'),'Ana, Ben, Mila, Jojo')
-    await fireEvent.press(screen.getByText('Idagdag'))
-    await waitFor(()=>expect(screen.getByText('Ana')).toBeTruthy())
-    await fireEvent.press(screen.getByText('Mga team'))
-    await fireEvent.press(screen.getByText('Balasahin'))
-    await fireEvent.press(screen.getByText('Programa'))
-    await fireEvent.press(screen.getByText('Charades'))
-    await fireEvent.press(screen.getAllByText('Charades').at(-1)!)
-    await waitFor(()=>expect(r.getPathname()).toBe('/games/charades'))
-    await fireEvent.press(await screen.findByText('Laro na!'))
-    await fireEvent.press(await screen.findByText('Handa na!'))
-    await fireEvent.press(screen.getByLabelText('Pahinga'))
-    await fireEvent.press(screen.getByText('I-save at lumabas'))
-    await waitFor(()=>expect(r.getPathname()).toBe('/party'))
-    await fireEvent.press(await screen.findByText('Ituloy · Charades'))
-    await fireEvent.press(await screen.findByText('Ituloy'))
-    expect(await screen.findByText('I-save at lumabas')).toBeTruthy()
-  })
+    const r = await openApp();
+    await fireEvent.press(screen.getByLabelText('Party Manager'));
+    await waitFor(() => expect(r.getPathname()).toBe('/party'));
+    await fireEvent.changeText(await screen.findByLabelText('Pangalan ng bisita'), 'Ana, Ben, Mila, Jojo');
+    await fireEvent.press(screen.getByText('Idagdag'));
+    await waitFor(() => expect(screen.getByText('Ana')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Mga team'));
+    await fireEvent.press(screen.getByText('Balasahin'));
+    await fireEvent.press(screen.getByText('Programa'));
+    await fireEvent.press(screen.getByText('Charades'));
+    await fireEvent.press(screen.getAllByText('Charades').at(-1)!);
+    await waitFor(() => expect(r.getPathname()).toBe('/games/charades'));
+    await fireEvent.press(await screen.findByText('Laro na!'));
+    await fireEvent.press(await screen.findByText('Handa na!'));
+    await fireEvent.press(screen.getByLabelText('Pahinga'));
+    await fireEvent.press(screen.getByText('I-save at lumabas'));
+    await waitFor(() => expect(r.getPathname()).toBe('/party'));
+    await fireEvent.press(await screen.findByText('Ituloy · Charades'));
+    await fireEvent.press(await screen.findByText('Ituloy'));
+    expect(await screen.findByText('I-save at lumabas')).toBeTruthy();
+  });
 
   it('switches every screen to English and Bisaya from Settings', async () => {
     const r = await openApp();

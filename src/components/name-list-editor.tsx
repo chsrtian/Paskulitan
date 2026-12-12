@@ -37,7 +37,7 @@ export function NameAdder({
       ref={ref}
       label={label}
       multiline
-      style={{maxHeight:126}}
+      style={{ maxHeight: 126 }}
       placeholder={placeholder}
       value={text}
       onChangeText={setText}

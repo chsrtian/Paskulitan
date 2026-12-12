@@ -13,7 +13,7 @@ export const NightStage = memo(function NightStage({ kind }: { kind: Kind }) {
     <View style={StyleSheet.absoluteFill} pointerEvents="none" importantForAccessibility="no-hide-descendants">
       <Svg viewBox="0 0 340 240" width="100%" height="100%" preserveAspectRatio="none">
         <Rect width="340" height="240" fill={p.gabiDeep} />
-        {kind === 'stopdance'||kind==='trip' ? (
+        {kind === 'stopdance' || kind === 'trip' ? (
           <G>
             {[0, 1, 2, 3].map((i) => (
               <Path

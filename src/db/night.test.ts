@@ -63,14 +63,30 @@ it('has all three languages for every game label', () => {
   for (const value of Object.values(gameStrings)) expect(value.split('/').filter((x) => x.trim())).toHaveLength(3);
 });
 
-it('opens v2 sessions without disclosing archived gift pairs or losing Bingo totals',async()=>{
- const db=createTestDatabase();await migrate(db);
- const payload={names:['A','B'],ids:['a','b'],team:false,party:'home',scores:[0,1],phase:'final',pairs:[1,0]};
- for(const kind of ['monito','bingo'])await db.runAsync('INSERT INTO game_sessions (id,game_id,schema_version,seq,state_json,created_at,updated_at,party_id) VALUES (?,?,2,1,?,1,1,?)',[kind,kind,JSON.stringify({...payload,kind}),'home']);
- await migrate(db);
- const rows=await nightRepository(db).history('home');
- expect(rows.every(x=>x.archived)).toBe(true);
- expect(rows.find(x=>x.kind==='monito')).not.toHaveProperty('pairs');
- expect(table(rows,false).find(x=>x.name==='B')?.points).toBe(3);
- expect((await db.getFirstAsync<{state_json:string}>("SELECT state_json FROM game_sessions WHERE id='monito'",[]))?.state_json).toContain('"pairs":[1,0]');
+it('opens v2 sessions without disclosing archived gift pairs or losing Bingo totals', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+  const payload = {
+    names: ['A', 'B'],
+    ids: ['a', 'b'],
+    team: false,
+    party: 'home',
+    scores: [0, 1],
+    phase: 'final',
+    pairs: [1, 0],
+  };
+  for (const kind of ['monito', 'bingo'])
+    await db.runAsync(
+      'INSERT INTO game_sessions (id,game_id,schema_version,seq,state_json,created_at,updated_at,party_id) VALUES (?,?,2,1,?,1,1,?)',
+      [kind, kind, JSON.stringify({ ...payload, kind }), 'home'],
+    );
+  await migrate(db);
+  const rows = await nightRepository(db).history('home');
+  expect(rows.every((x) => x.archived)).toBe(true);
+  expect(rows.find((x) => x.kind === 'monito')).not.toHaveProperty('pairs');
+  expect(table(rows, false).find((x) => x.name === 'B')?.points).toBe(3);
+  expect(
+    (await db.getFirstAsync<{ state_json: string }>("SELECT state_json FROM game_sessions WHERE id='monito'", []))
+      ?.state_json,
+  ).toContain('"pairs":[1,0]');
 });

@@ -1,5 +1,5 @@
 import { router, Stack, usePreventRemove } from 'expo-router';
-import { useCallback, useState,useRef,useEffect } from 'react';
+import { useCallback, useState, useRef, useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Easing, useAnimatedReaction, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -14,7 +14,7 @@ import { Wheel } from '@/games/raffle/components/wheel';
 import { WinnerReveal } from '@/games/raffle/components/winner-reveal';
 import { MIN_ENTRANTS, raffleGame, reduceRaffle, type RaffleState } from '@/games/raffle/logic';
 import { useRaffle } from '@/games/raffle/raffle-store';
-import { playSound,preloadSounds,stopAllSounds } from '@/services/audio';
+import { playSound, preloadSounds, stopAllSounds } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { useI18n, useMotionReduced } from '@/settings/settings-context';
 import { colors, motion, palette, radius, space } from '@/theme';
@@ -31,8 +31,12 @@ export function RaffleSpin() {
   const { width, height } = useWindowDimensions();
 
   const [state, setState] = useState<RaffleState>(() => raffleGame.createInitialState({}, 0));
-  useEffect(()=>{preloadSounds(['tick','pop','fanfare']);return stopAllSounds},[]);
-  const pending=useRef(false);
+  useEffect(() => {
+    preloadSounds(['tick', 'pop', 'fanfare']);
+    return stopAllSounds;
+  }, []);
+  const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
   const rotation = useSharedValue(0);
   const spinning = useSharedValue(false);
   const lastTick = useSharedValue(0);
@@ -43,7 +47,7 @@ export function RaffleSpin() {
   const prize = store.prize.trim() || d.raffle.prizeFallback;
   const wheelSize = Math.min(width - space.md * 2, height * 0.46, 440);
 
-  usePreventRemove(state.phase === 'spinning', () => undefined);
+  usePreventRemove(saving || state.phase === 'spinning', () => undefined);
 
   const tick = useCallback(() => playSound('tick'), []);
   useAnimatedReaction(
@@ -59,7 +63,7 @@ export function RaffleSpin() {
   );
 
   const onSettled = useCallback(() => {
-    pending.current=false;
+    pending.current = false;
     spinning.set(false);
     setState((s) => reduceRaffle(s, { type: 'settled' }));
     playSound('fanfare');
@@ -68,7 +72,7 @@ export function RaffleSpin() {
 
   const spin = useCallback(
     async (from: RaffleState) => {
-      if(pending.current)return;
+      if (pending.current) return;
       const next = reduceRaffle(from, {
         type: 'spin',
         eligible: store.eligible,
@@ -77,14 +81,17 @@ export function RaffleSpin() {
         now: Date.now(),
       });
       if (next.phase !== 'spinning') return;
-      pending.current=true;
+      pending.current = true;
+      setSaving(true);
       // The winner is committed before the wheel moves: leaving mid-spin cannot re-roll it.
       try {
         await store.recordDraw(next.result.draw);
       } catch {
-        pending.current=false;
+        pending.current = false;
         toast({ message: d.errors.startupTitle, tone: 'warning' });
         return;
+      } finally {
+        setSaving(false);
       }
       setState(next);
       playSound('pop');

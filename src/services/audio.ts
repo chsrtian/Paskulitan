@@ -5,7 +5,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
 const sources = {
- clock:require('../../assets/sounds/clock.wav'),
+  clock: require('../../assets/sounds/clock.wav'),
   touch: require('../../assets/sounds/touch.wav'),
   start: require('../../assets/sounds/start.wav'),
   ready: require('../../assets/sounds/ready.wav'),
@@ -77,16 +77,16 @@ export function preloadSounds(names: readonly SoundName[]): void {
   }
 }
 
-let sounding:SoundName|undefined;
+let sounding: SoundName | undefined;
 export function playSound(name: SoundName): void {
   if (!enabled || !active || !volume) return;
   try {
-    if(name==='touch' && sounding && players.get(sounding)?.playing)return;
-    if(sounding && sounding!==name) players.get(sounding)?.pause();
-    sounding=name;
+    if (name === 'touch' && sounding && players.get(sounding)?.playing) return;
+    if (sounding && sounding !== name) players.get(sounding)?.pause();
+    sounding = name;
     const p = playerFor(name);
     p.volume = volume;
-    if(p.currentTime>0 || p.playing)void p.seekTo(0).catch(() => {});
+    if (p.currentTime > 0 || p.playing) void p.seekTo(0).catch(() => {});
     p.play();
   } catch {
     // ignore: every sound has a visual equivalent
@@ -94,7 +94,7 @@ export function playSound(name: SoundName): void {
 }
 
 export function stopAllSounds(): void {
-  sounding=undefined;
+  sounding = undefined;
   players.forEach((p) => {
     try {
       p.pause();

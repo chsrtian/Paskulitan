@@ -99,14 +99,17 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
             ))}
           </View>
           {items
-            .filter((id) => p.games.includes(id) || results.some((r) => !r.archived&&r.kind === id && r.phase !== 'final'))
+            .filter(
+              (id) => p.games.includes(id) || results.some((r) => !r.archived && r.kind === id && r.phase !== 'final'),
+            )
             .map((id) => (
               <Button
                 fullWidth
                 key={id}
                 label={
-                  (results.some((r) => !r.archived&&r.kind === id && r.phase !== 'final') ? t('resume') + ' · ' : '') +
-                  d.games[id].name
+                  (results.some((r) => !r.archived && r.kind === id && r.phase !== 'final')
+                    ? t('resume') + ' · '
+                    : '') + d.games[id].name
                 }
                 onPress={() => choose(id)}
               />
@@ -213,10 +216,14 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
                 onPress={() => expand(detail === i ? -1 : i)}
               />
               <Txt>
-                {d.games[x.kind].name} · {x.archived?t('archive'):x.phase === 'final' ? t('final') : t('resume')} ·{' '}
+                {d.games[x.kind].name} · {x.archived ? t('archive') : x.phase === 'final' ? t('final') : t('resume')} ·{' '}
                 {x.names.map((name, j) => name + ' ' + x.scores[j]).join(' / ')}
               </Txt>
-              {x.outcomes?.map((o,j)=><Txt key={j}>{o.name} · {o.gift}</Txt>)}
+              {x.outcomes?.map((o, j) => (
+                <Txt key={j}>
+                  {o.name} · {o.gift}
+                </Txt>
+              ))}
               {detail === i &&
                 x.roundsPlayed?.map((round, j) => (
                   <Txt key={j} variant="caption" tone="muted">

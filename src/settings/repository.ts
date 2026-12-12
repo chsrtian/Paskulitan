@@ -9,6 +9,7 @@ export interface Settings {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   /** On top of the phone's own reduce-motion setting, which is always respected. */
+  festive: boolean;
   reduceMotion: boolean;
 }
 
@@ -18,6 +19,7 @@ export const defaultSettings: Settings = {
   fxVolume: 0.8,
   soundEnabled: true,
   hapticsEnabled: true,
+  festive: true,
   reduceMotion: false,
 };
 
@@ -33,6 +35,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     language: isLanguage(r.language) ? r.language : defaultSettings.language,
     soundEnabled: bool(r.soundEnabled, defaultSettings.soundEnabled),
     hapticsEnabled: bool(r.hapticsEnabled, defaultSettings.hapticsEnabled),
+    festive: bool(r.festive, true),
     reduceMotion: bool(r.reduceMotion, defaultSettings.reduceMotion),
   };
 }

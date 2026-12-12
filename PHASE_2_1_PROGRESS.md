@@ -18,3 +18,7 @@ Next D replacement games. E and F pending including fresh typecheck and build. D
 ## D on a4d0c04 • Replace retired modules with musical chairs and committed Bayong prizes
 42 targeted tests passed including v2 archive integrity and concealed gifts. Typecheck clean. No SQL schema change needed. Old in-progress Show and Dance rounds archived.
 Next E seasonal motion, Trivia and content. F and Android build pending. No ADB target.
+
+## E on 9b24079 • Polish team standings, holiday ambience and sixty Kulitan challenges
+68 targeted tests passed after adjusting the narrow layout. Supplementary static web sheet .expo/layout.png omits native icons and animations. Confirmed concentric wheels and moved corrections to a pinned footer.
+Next F verify full suite, release version 0.3.0 code 2 and build. No build running. Device, speakers and local-language review pending.

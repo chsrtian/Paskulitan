@@ -14,7 +14,7 @@ import { fil } from '@/i18n/fil';
 import { en } from '@/i18n/en';
 import { BrandSplash } from '@/screens/brand-splash';
 import { configureAudio, preloadSounds, audioActive, releaseSounds } from '@/services/audio';
-import { SettingsProvider, useSettings } from '@/settings/settings-context';
+import { SettingsProvider, useMotionReduced, useSettings } from '@/settings/settings-context';
 import { colors, fonts, palette, space } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -27,9 +27,12 @@ export default function RootLayout() {
     void configureAudio();
     preloadSounds(['tick', 'pop', 'fanfare']);
     const sub = AppState.addEventListener('change', (state) => {
-      audioActive(state==='active');
+      audioActive(state === 'active');
     });
-    return () => {sub.remove();releaseSounds()};
+    return () => {
+      sub.remove();
+      releaseSounds();
+    };
   }, []);
 
   return (
@@ -50,11 +53,13 @@ export default function RootLayout() {
 }
 
 function AppStack() {
+  const reduced = useMotionReduced();
   const { ready } = useSettings();
   if (!ready) return null;
   return (
     <Stack
       screenOptions={{
+        animation: reduced ? 'none' : 'fade_from_bottom',
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: palette.capiz,
         headerTitleStyle: { fontFamily: fonts.display, fontSize: 24 },
