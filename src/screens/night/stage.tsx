@@ -2,7 +2,7 @@ import {project} from '@/live/project';
 import {Live,usePublicPage,useLiveSession} from '@/live/display';
 import { bundled, resolveSong } from '@/services/library';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
+import { AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
 import Animated, {
   FadeIn,
   ZoomIn,
@@ -30,6 +30,7 @@ import { Chairs } from '@/illustrations/party';
 import { PrizeStage } from './bayong';
 
 type Props = {
+  modalVisible?: (open: boolean) => void;
   muted?: boolean;
   festive?: boolean;
   s: Run;
@@ -232,7 +233,7 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
     </View>
   );
 }
-export function Stage({ s, send, now, exit, reset, muted, festive = true }: Props) {
+export function Stage({ s, send, now, exit, reset, muted, modalVisible, festive = true }: Props) {
   const { d, lang } = useI18n(),
     t = translate(lang),
     k = s.kind;
@@ -252,6 +253,7 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
     dance = isMusic(k),
     freeze = s.phase === 'freeze',
     acting = k === 'charades' || k === 'henyo';
+  const [finishRevision, askFinish] = useState<number>();
   const session=useLiveSession();
   const [reveal,expose]=useState('');
   const token=session?session.secret+'-'+s.revision:'';
@@ -303,7 +305,7 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
           </Txt>
         </Entrance>
       )}
-      <Live compact shown={shown} reveal={acting&&s.phase==='playing'?()=>expose(shown?'':token):undefined}/>
+      <Live compact onVisibility={modalVisible} shown={shown} reveal={acting&&s.phase==='playing'?()=>expose(shown?'':token):undefined}/>
       {!final && <Button variant="ghost" label="Ⅱ" accessibilityLabel={t('pause')} onPress={() => send('pause')} />}
     </View>
   );
@@ -472,16 +474,15 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
           </>
         )}
         {!trip && !won && (
-          <Button
-            variant="ghost"
-            label={t('finish')}
-            onPress={() =>
-              Alert.alert(t('finish'), '', [
-                { text: d.common.cancel },
-                { text: d.common.done, onPress: () => send('finish') },
-              ])
-            }
-          />
+          finishRevision === s.revision ? (
+            <>
+              <Txt center bold accessibilityLiveRegion="polite">{t('finish')}</Txt>
+              <Button fullWidth variant="secondary" label={d.common.cancel} onPress={() => askFinish(undefined)} />
+              <Button fullWidth label={d.common.done} onPress={() => send('finish')} />
+            </>
+          ) : (
+            <Button variant="ghost" label={t('finish')} onPress={() => askFinish(s.revision)} />
+          )
         )}
       </Screen>
     );

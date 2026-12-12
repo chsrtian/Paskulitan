@@ -1,4 +1,4 @@
-import Svg,{G,Path,Rect,Circle,Ellipse} from 'react-native-svg';
+import Svg,{G,Path,Rect,Circle} from 'react-native-svg';
 import type {GameId} from '@/engine/session';
 const ink='#151F39',milk='#FFF2CF',gold='#FFBF36',ruby='#E63936',mint='#40CF98';
 function Spark({x,y}:{x:number;y:number}){return <Path transform={`translate(${x} ${y})`} fill={milk} strokeWidth={1.4} d="M0 -7 L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"/>}

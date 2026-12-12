@@ -1,4 +1,4 @@
-import {useCallback,useState,useSyncExternalStore} from 'react';
+import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
 import {AppState,Linking,Modal,NativeModules,ScrollView,View} from 'react-native';
 import {useFocusEffect} from 'expo-router';
 import {toQR} from 'toqr';
@@ -56,10 +56,12 @@ function QR({url}:{url:string}){
  bits.forEach((bit,i)=>{if(bit)d+='M'+(i%n)+' '+Math.floor(i/n)+'h1v1h-1z'});
  return <Svg width={196} height={196} viewBox={`-4 -4 ${n+8} ${n+8}`}><Rect x={-4} y={-4} width={n+8} height={n+8} fill="white"/><Path d={d} fill="black"/></Svg>
 }
-export function Live({compact=false,reveal,shown}:{compact?:boolean;reveal?:()=>void;shown?:boolean}){
+export function Live({compact=false,reveal,shown,onVisibility}:{onVisibility?:(value:boolean)=>void;compact?:boolean;reveal?:()=>void;shown?:boolean}){
  const {lang,d}=useI18n(),t=translate(lang);
- const [open,show]=useState(false),[help,hint]=useState(false);
+ const [open,setOpen]=useState(false),[help,hint]=useState(false);
  const {info,status,count}=useSyncExternalStore(subscribe,snapshot,snapshot);
+ const show=(next:boolean)=>{onVisibility?.(next);setOpen(next)};
+ useEffect(()=>()=>onVisibility?.(false),[onVisibility]);
  const label='Live Display'+(info?' · '+count:'');
  return <>
  {compact?<IconButton icon={count?'television-play':'television'} color={count?'#56e3ac':'#ffca59'} filled accessibilityLabel={label} onPress={()=>show(true)}/>:<Button label={label} icon="television" variant="secondary" onPress={()=>show(true)}/>}

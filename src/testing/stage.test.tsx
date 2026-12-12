@@ -68,3 +68,29 @@ it.each(kinds)('renders %s setup and active controls at narrow dimensions', asyn
   spy.mockRestore();
 });
 it('has distinct local verdict labels', () => expect(gameStrings.hit).not.toEqual(gameStrings.miss));
+
+// On Vivo an Android Alert blurs the host activity before its callback.
+it.each(['keep', 'accept', 'finish'] as const)('confirms %s without leaving the stage', async (action) => {
+  const picked = step(live('bayong'), { type: 'pick', i: 1 }, 4600);
+  const s = action === 'finish' ? live('stopdance')
+    : step(picked, { type: 'offer', text: 'Biko' }, 4900);
+  const dispatch = jest.fn();
+  await render(<Stage {...props} s={s} send={dispatch} />);
+  await fireEvent.press(screen.getByText(translate('fil')(action)));
+  expect(dispatch).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Huwag na'));
+  expect(dispatch).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText(translate('fil')(action)));
+  await fireEvent.press(screen.getByText('Tapos na'));
+  expect(dispatch).toHaveBeenCalledTimes(1);
+  expect(dispatch).toHaveBeenCalledWith(action);
+});
+
+it('marks the Live Display window as internal until dismissed', async () => {
+  const visibility = jest.fn();
+  await render(<Stage {...props} s={live('henyo')} modalVisible={visibility} />);
+  await fireEvent.press(screen.getByLabelText('Live Display'));
+  expect(visibility).toHaveBeenLastCalledWith(true);
+  await fireEvent.press(screen.getByText('Tapos na'));
+  expect(visibility).toHaveBeenLastCalledWith(false);
+});

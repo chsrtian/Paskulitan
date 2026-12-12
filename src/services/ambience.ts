@@ -1,9 +1,8 @@
 import {trace} from '@/services/trace';
 import {createAudioPlayer,type AudioPlayer} from 'expo-audio';
 import {AppState} from 'react-native';
-import {useEffect} from 'react';
+import {useCallback,useEffect} from 'react';
 import {useFocusEffect} from 'expo-router';
-import {useCallback} from 'react';
 import {resolveSong,bundled} from './library';
 import type {Settings} from '@/settings/repository';
 

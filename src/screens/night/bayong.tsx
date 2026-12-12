@@ -1,4 +1,4 @@
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useState } from 'react';
 import { Bayong } from '@/illustrations/party';
 import { TextField } from '@/components/text-field';
@@ -13,11 +13,7 @@ export function PrizeStage({ s, send }: { s: Run; send: (a: Action['type'], i?: 
     t = translate(lang);
   const [offer, edit] = useState(s.presented || s.offer);
   const [authoring, show] = useState(false);
-  const confirm = (a: 'accept' | 'keep') =>
-    Alert.alert(t(a), a === 'accept' ? s.presented : 'Bayong ' + (s.chosen + 1), [
-      { text: d.common.cancel },
-      { text: d.common.done, onPress: () => send(a) },
-    ]);
+  const [pending, confirm] = useState<'accept' | 'keep'>();
   const result = s.outcomes[s.turn];
   return (
     <>
@@ -60,7 +56,18 @@ export function PrizeStage({ s, send }: { s: Run; send: (a: Action['type'], i?: 
               ),
             )}
           </View>
-          {s.chosen >= 0 && (
+          {pending ? (
+            <>
+              <Txt accessibilityLiveRegion="polite" center bold>
+                {t(pending)} · {pending === 'accept' ? s.presented : 'Bayong ' + (s.chosen + 1)}
+              </Txt>
+              <Button fullWidth variant="secondary" label={d.common.cancel} onPress={() => confirm(undefined)} />
+              <Button fullWidth label={d.common.done} onPress={() => {
+                confirm(undefined);
+                send(pending);
+              }} />
+            </>
+          ) : s.chosen >= 0 && (
             <>
               {s.bargain && (
                 <>

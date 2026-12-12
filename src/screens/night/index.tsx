@@ -64,6 +64,8 @@ export function Night({ kind }: { kind: Kind }) {
   const { sessions, party, night } = useRepositories();
   const [data, load] = useState<{ party?: Party; guests: PartyMember[]; saved: Save | null }>();
   const [save, setSave] = useState<Save | null>(null);
+  const displayOpen = useRef(false);
+  const modalVisible = useCallback((open: boolean) => { displayOpen.current = open }, []);
   const live = useRef<Save | null>(null);
   const [error, fail] = useState(false);
   const [now, setTime] = useState(0);
@@ -164,7 +166,11 @@ export function Night({ kind }: { kind: Kind }) {
       const sub = AppState.addEventListener('change', (v) => {
         if (v !== 'active') freeze();
       });
-      const blur = AppState.addEventListener('blur', freeze);
+      // Android sends blur for our own Live Display window too. A real
+      // background transition still freezes the game even with the panel open.
+      const blur = AppState.addEventListener('blur', () => {
+        if (!displayOpen.current) freeze();
+      });
       return () => {
         sub.remove();
         blur.remove();
@@ -280,6 +286,7 @@ export function Night({ kind }: { kind: Kind }) {
         ) : (
           <View style={{ flex: 1 }}>
             <Stage
+              modalVisible={modalVisible}
               festive={settings.festive}
               muted={!settings.soundEnabled || !settings.musicVolume}
               s={s}

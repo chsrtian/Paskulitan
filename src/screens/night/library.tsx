@@ -1,11 +1,9 @@
-import {AppState} from 'react-native';
-import {useSettings} from '@/settings/settings-context';
 import {TextField} from '@/components/text-field';
 import {useExclusiveMusic} from '@/services/ambience';
 import {playTrack,silence} from '@/services/transport';
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
-import { useI18n } from '@/settings/settings-context';
+import { Alert, AppState, View } from 'react-native';
+import { useI18n, useSettings } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
 import { Button } from '@/components/button';
 import { Txt } from '@/components/txt';
@@ -79,7 +77,7 @@ export function Library(props:{ambient:true}|{ambient?:false;c:Config;patch:(p:P
       />
       <View style={{flexDirection:'row',alignItems:'center'}}>
       <Button variant="ghost" accessibilityLabel={t('track')+' −1'} label="◀" onPress={()=>{listen('');pick(tracks,(c.track+tracks.length-1)%tracks.length)}}/>
-      <View style={{flex:1}}><Button variant="ghost" disabled={!settings.soundEnabled} label={preview?'Ⅱ': '▶ '+t('preview')} onPress={()=>listen(preview?'':tracks[c.track])}/></View>
+      <View style={{flex:1}}><Button fullWidth variant="ghost" disabled={!settings.soundEnabled} label={preview?'Ⅱ': '▶ '+t('preview')} onPress={()=>listen(preview?'':tracks[c.track])}/></View>
       <Button variant="ghost" accessibilityLabel={t('track')+' +1'} label="▶" onPress={()=>{listen('');pick(tracks,(c.track+1)%tracks.length)}}/>
       </View>
       {open && <>
