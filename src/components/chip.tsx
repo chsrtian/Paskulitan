@@ -32,6 +32,8 @@ export function Chip({ label, selected, onPress }: ChipProps) {
 const styles = StyleSheet.create({
   root: {
     minHeight: touch.min,
+    minWidth: touch.min,
+    maxWidth: '100%',
     paddingHorizontal: space.md,
     justifyContent: 'center',
     borderTopLeftRadius: radius.sm,

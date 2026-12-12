@@ -8,7 +8,7 @@ export function options(kind: Kind) {
     kind,
     names: ['Parol', 'Capiz'],
     ids: [] as string[],
-    colors:['sili','dahon'] as ('sili'|'dahon'|'parol'|'capiz')[],
+    colors: ['sili', 'dahon'] as ('sili' | 'dahon' | 'parol' | 'capiz')[],
     party: '',
     team: false,
     category: '',
@@ -69,6 +69,7 @@ export interface Run extends Config {
   bank: number;
   chosen: number;
   log: { id: string; result: string }[];
+  roundsPlayed: { turn: number; scores: number[]; card: string }[];
   event: Event;
   revision: number;
   lock: number;
@@ -113,8 +114,12 @@ export function winning(card: number[], called: number[], p: Pattern) {
   if (p === 'diagonal') return line.every((i) => marked(6 * i)) || line.every((i) => marked(4 + 4 * i));
   return line.some((i) => line.every((j) => marked(p === 'horizontal' ? 5 * i + j : 5 * j + i)));
 }
-// Repair fixed points by rotating them, or exchanging the lone fixed point with a random peer.
+// Uniform rejection sampling. Bound even a degenerate random stream and repair only as a last resort.
 function gifts(n: number, rng: Rng) {
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const permutation = shuffle(range(n), rng);
+    if (permutation.every((value, i) => value !== i)) return permutation;
+  }
   const a = shuffle(range(n), rng),
     fixed = a.filter((v, i) => v === i);
   if (fixed.length === 1) {
@@ -140,6 +145,11 @@ export function begin(c: Config, seed: number): Run {
     new Set(c.names.map((x) => x.trim().toLowerCase())).size !== n ||
     (['monito', 'stopdance'].includes(k) && n < 2) ||
     (k === 'gameshow' && n !== 2) ||
+    ![c.seconds, c.min, c.max, c.auto, c.freeze, c.multiplier].every(Number.isSafeInteger) ||
+    !patterns.includes(c.pattern) ||
+    c.auto < 0 ||
+    c.multiplier < 1 ||
+    c.multiplier > 3 ||
     c.min > c.max ||
     c.min < 1 ||
     c.freeze < 1 ||
@@ -185,6 +195,7 @@ export function begin(c: Config, seed: number): Run {
     bank: 0,
     chosen: -1,
     log: [],
+    roundsPlayed: [],
     event: 'game.start',
   };
 }
@@ -195,10 +206,23 @@ export function step(s: Run, a: Action, now: number): Run {
     i = a.i ?? -1,
     t = a.type;
   const change = (patch: Partial<Run>, event: Event): Run => ({ ...s, revision: s.revision + 1, event, ...patch });
+  const record = (patch: Partial<Run>) => [
+    ...s.roundsPlayed,
+    { turn: s.turn, scores: patch.scores ?? s.scores, card: s.card },
+  ];
   const final = (patch: Partial<Run> = {}) =>
-    change({ ...patch, phase: 'final', end: 0, paused: false }, 'winner.reveal');
+    change(
+      {
+        roundsPlayed: s.phase === 'review' || s.phase === 'ready' || k === 'monito' ? s.roundsPlayed : record(patch),
+        ...patch,
+        phase: 'final',
+        end: 0,
+        paused: false,
+      },
+      'winner.reveal',
+    );
   const review = (patch: Partial<Run>, event: Event = 'round.complete') =>
-    change({ ...patch, phase: 'review', end: 0 }, event);
+    change({ roundsPlayed: record(patch), ...patch, phase: 'review', end: 0 }, event);
   const due = s.end > 0 && now >= s.end;
   const rng = createRng(s.seed + Math.imul(7919, s.revision + 1));
   const until = (seconds: number) => (seconds ? now + seconds * 1000 : 0);
@@ -228,7 +252,7 @@ export function step(s: Run, a: Action, now: number): Run {
     );
   }
   if (s.phase === 'final') return s;
-  if (t === 'finish' && s.paused && k !== 'monito') return final();
+  if (t === 'finish' && s.paused && k !== 'monito') return final({ ids: [] });
   if (s.paused)
     return t === 'resume'
       ? change({ paused: false, end: s.left ? now + s.left : 0, lock: now + 250 }, 'game.resume')
@@ -258,16 +282,16 @@ export function step(s: Run, a: Action, now: number): Run {
     return change({ phase: 'playing', end: until(seconds), lock: now + 200 }, 'game.start');
   }
   if (k === 'monito') {
-    if (s.phase === 'playing' && t === 'open') return change({ phase: 'private' }, 'gift.open');
+    if (s.phase === 'playing' && t === 'open' && now >= s.lock) return change({ phase: 'private' }, 'gift.open');
     if (s.phase === 'private' && t === 'close')
-      return s.turn + 1 >= n ? final() : change({ turn: s.turn + 1, phase: 'playing' }, 'ui.confirm');
+      return s.turn + 1 >= n ? final() : change({ turn: s.turn + 1, phase: 'playing', lock: now + 650 }, 'ui.confirm');
     return s;
   }
   if (k === 'stopdance') {
     if (s.phase === 'playing') return due ? change({ phase: 'freeze', end: until(s.freeze) }, 'dance.freeze') : s;
     if (due || t === 'next') {
       if (s.scores.filter(Boolean).length <= 1 || s.turn + 1 >= s.total) return final();
-      return { ...advance(true), phase: 'count', end: until(3) };
+      return { ...advance(true), roundsPlayed: record({}), phase: 'count', end: until(3) };
     }
     if (t === 'out' && i >= 0 && i < n && (!s.scores[i] || s.scores.filter(Boolean).length > 1))
       return change({ scores: points(i, s.scores[i] ? -1 : 1) }, 'ui.confirm');

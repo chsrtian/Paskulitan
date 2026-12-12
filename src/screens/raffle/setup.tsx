@@ -24,12 +24,12 @@ export function RaffleSetup() {
   const toast = useToast();
   const [prizeDraft, setPrizeDraft] = useState<string | null>(null);
   const [editing, setEditing] = useState<Entrant | null>(null);
-  const [prizes,setPrizes]=useState<string[]>([]);
+  const [prizes, setPrizes] = useState<string[]>([]);
   const [partyNames, setPartyNames] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
-      void repos.night.list().then(([p])=>setPrizes(p?.prizes??[]))
+      void repos.night.list().then(([p]) => setPrizes(p?.prizes ?? []));
       void repos.party.list().then((m) => setPartyNames(m.map((x) => x.name)));
     }, [repos]),
   );
@@ -61,7 +61,17 @@ export function RaffleSetup() {
 
   const header = (
     <View style={styles.header}>
-       {prizes.map(x=><Button key={x} variant="secondary" label={(store.draws.some(r=>!r.clearedAt&&r.prize===x)?'★ ':'')+x} onPress={()=>{setPrizeDraft(x);void store.setPrize(x)}}/>)}
+      {prizes.map((x) => (
+        <Button
+          key={x}
+          variant="secondary"
+          label={(store.draws.some((r) => !r.clearedAt && r.prize === x) ? '★ ' : '') + x}
+          onPress={() => {
+            setPrizeDraft(x);
+            void store.setPrize(x);
+          }}
+        />
+      ))}
       <TextField
         label={d.raffle.prizeLabel}
         placeholder={d.raffle.prizePlaceholder}
@@ -111,7 +121,9 @@ export function RaffleSetup() {
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
-        ListEmptyComponent={store.ready ? <EmptyState title={d.raffle.emptyTitle} body={d.raffle.emptyBody} /> : undefined}
+        ListEmptyComponent={
+          store.ready ? <EmptyState title={d.raffle.emptyTitle} body={d.raffle.emptyBody} /> : undefined
+        }
         contentContainerStyle={styles.list}
         renderItem={({ item, index }) => (
           <NameRow

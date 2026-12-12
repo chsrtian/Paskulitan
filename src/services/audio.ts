@@ -1,5 +1,5 @@
 /**
- * Short, bundled sound effects. All sounds are self-made (scripts/generate-assets.mjs).
+ * Short, bundled sound effects. All sounds are self-made (scripts/generate-assets.mjs, scripts/night-audio.mjs).
  * Mixes with other apps (a party playlist keeps playing) and never runs in the background.
  */
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
@@ -50,9 +50,21 @@ export async function configureAudio(): Promise<void> {
 function playerFor(name: SoundName): AudioPlayer {
   let p = players.get(name);
   if (!p) {
+    // Limit native decoder residency on entry-level devices.
+    if (players.size >= 8) {
+      const oldest = players.keys().next().value;
+      if (oldest) {
+        try {
+          players.get(oldest)?.remove();
+        } catch {}
+        players.delete(oldest);
+      }
+    }
     p = createAudioPlayer(sources[name]);
     players.set(name, p);
   }
+  players.delete(name);
+  players.set(name, p);
   return p;
 }
 

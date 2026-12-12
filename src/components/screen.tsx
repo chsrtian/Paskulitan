@@ -16,12 +16,18 @@ interface ScreenProps extends ScrollViewProps {
 export function Screen({ children, footer, topInset, padded = true, contentContainerStyle, ...rest }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, {paddingLeft: insets.left, paddingRight: insets.right, paddingTop: topInset ? insets.top : 0}]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[
+        styles.root,
+        { paddingLeft: insets.left, paddingRight: insets.right, paddingTop: topInset ? insets.top : 0 },
+      ]}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           padded && styles.padded,
-          { paddingTop: (padded ? space.md : 0) },
+          { paddingTop: padded ? space.md : 0 },
           { paddingBottom: footer ? space.lg : insets.bottom + space.xl },
           contentContainerStyle,
         ]}

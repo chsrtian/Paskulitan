@@ -72,9 +72,10 @@ it('keeps gifts one-to-one and concealed between turns', () => {
     expect(new Set(s.pairs).size).toBe(n);
     s.pairs.forEach((x, i) => expect(x).not.toBe(i));
     for (let i = 0; i < n; i++) {
-      s = go(s, 'open');
+      s = go(s, 'open', 0, 4000 + i * 2000);
       expect(s.phase).toBe('private');
-      s = go(s, 'close');
+      s = go(s, 'close', 0, 5000 + i * 2000);
+      expect(go(s, 'open', 0, 5010 + i * 2000)).toBe(s);
       expect(s.phase).toBe(i === n - 1 ? 'final' : 'playing');
     }
   }

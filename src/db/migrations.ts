@@ -51,13 +51,17 @@ export const migrations: Migration[] = [
       CREATE INDEX raffle_draws_by_time ON raffle_draws (drawn_at);
     `,
   },
- {version:2,name:'party scopes',sql:`
+  {
+    version: 2,
+    name: 'party scopes',
+    sql: `
  ALTER TABLE party_members ADD COLUMN party_id TEXT NOT NULL DEFAULT 'home';
  ALTER TABLE raffle_entrants ADD COLUMN party_id TEXT NOT NULL DEFAULT 'home';
  ALTER TABLE raffle_draws ADD COLUMN party_id TEXT NOT NULL DEFAULT 'home';
  ALTER TABLE game_sessions ADD COLUMN party_id TEXT NOT NULL DEFAULT 'home';
  CREATE INDEX sessions_in_party ON game_sessions(party_id,game_id,updated_at);
- `},
+ `,
+  },
 ];
 
 export class DatabaseTooNewError extends Error {

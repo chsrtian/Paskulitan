@@ -18,7 +18,7 @@ import { Txt } from '@/components/txt';
 import { NightStage } from '@/illustrations/night-stage';
 import { Parol } from '@/illustrations/parol';
 import { GameSign } from '@/components/game-sign';
-import { findGame,signTones } from '@/catalog/games';
+import { findGame, signTones } from '@/catalog/games';
 import { useI18n, useMotionReduced } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
 import { banks } from '@/games/night/content';
@@ -97,13 +97,19 @@ function Pulse({ track }: { track: number }) {
     </Animated.View>
   );
 }
-function Secret({ word, compact=false }: { word: string;compact?:boolean }) {
+function Secret({ word, compact = false }: { word: string; compact?: boolean }) {
   const { lang } = useI18n(),
     t = translate(lang);
   return (
     <>
       <View importantForAccessibility="no-hide-descendants">
-        <Txt variant="hero" numberOfLines={compact?2:4} adjustsFontSizeToFit center style={{ color: p.tinta,...(compact?{fontSize:56,lineHeight:60}:{}) }}>
+        <Txt
+          variant="hero"
+          numberOfLines={compact ? 2 : 4}
+          adjustsFontSizeToFit
+          center
+          style={{ color: p.tinta, ...(compact ? { fontSize: 56, lineHeight: 60 } : {}) }}
+        >
           {word}
         </Txt>
       </View>
@@ -131,7 +137,7 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
         {card.text[lang]}
       </Txt>
       <Txt variant="label" bold center tone="accent">
-        {t('bank')} {s.bank}   ·   ×{s.multiplier} {s.strikes === 3 ? t('steal') : ''}
+        {t('bank')} {s.bank} · ×{s.multiplier} {s.strikes === 3 && !review ? t('steal') : ''}
       </Txt>
       <View style={css.line}>
         {[1, 2, 3].map((v) => (
@@ -147,9 +153,11 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
           <Entrance key={i + String(on)} zoom={on}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={host && !on?t('host')+' '+(i+1):undefined}
-              onAccessibilityAction={e=>{if(host&&e.nativeEvent.actionName==='read')AccessibilityInfo.announceForAccessibility(a[lang])}}
-              accessibilityActions={host&&!on?[{name:'read',label:t('read')}]:[]}
+              accessibilityLabel={host && !on ? t('host') + ' ' + (i + 1) : undefined}
+              onAccessibilityAction={(e) => {
+                if (host && e.nativeEvent.actionName === 'read') AccessibilityInfo.announceForAccessibility(a[lang]);
+              }}
+              accessibilityActions={host && !on ? [{ name: 'read', label: t('read') }] : []}
               disabled={!host || on || review}
               onPress={() => {
                 show(false);
@@ -298,7 +306,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
               : s.event === 'score.increase'
                 ? '+' + s.bank
                 : '';
-  const wide=width>height&&acting&&s.phase==='playing';
+  const wide = width > height && acting && s.phase === 'playing';
   const theme = banks.monito.find((x) => x.id === s.theme)?.text[lang] ?? s.theme;
   const title = d.games[k].name;
   const header = (
@@ -340,15 +348,38 @@ export function Stage({ s, send, now, exit, reset }: Props) {
       </View>
     </View>
   ) : undefined;
-  if(wide)return <Screen topInset contentContainerStyle={{flexGrow:1,gap:6,paddingTop:4}}>
- {header}<View style={[css.row,{flexGrow:1}]}>
- <View style={{flex:1}}><Entrance key={s.card}><View style={[css.face,{padding:6,backgroundColor:k==='henyo'?p.parol:p.capiz,borderColor:k==='henyo'?p.parolEdge:p.sili}]}>
- <Secret compact word={word}/></View></Entrance></View>
- <View style={{width:155,gap:5}}><Txt bold center tone="accent">{status}</Txt>
- <Button fullWidth label={t('hit')} onPress={()=>send('hit')}/>
- <Button fullWidth label={t('pass')} variant="secondary" onPress={()=>send('pass')}/>
- {k==='henyo'&&<Button fullWidth variant="ghost" label="−5 s" onPress={()=>send('penalty')}/>}</View>
- </View></Screen>
+  if (wide)
+    return (
+      <Screen topInset contentContainerStyle={{ flexGrow: 1, gap: 6, paddingTop: 4 }}>
+        {header}
+        <View style={[css.row, { flexGrow: 1 }]}>
+          <View style={{ flex: 1 }}>
+            <Entrance key={s.card}>
+              <View
+                style={[
+                  css.face,
+                  {
+                    padding: 6,
+                    backgroundColor: k === 'henyo' ? p.parol : p.capiz,
+                    borderColor: k === 'henyo' ? p.parolEdge : p.sili,
+                  },
+                ]}
+              >
+                <Secret compact word={word} />
+              </View>
+            </Entrance>
+          </View>
+          <View style={{ width: 155, gap: 5 }}>
+            <Txt bold center tone="accent">
+              {status}
+            </Txt>
+            <Button fullWidth label={t('hit')} onPress={() => send('hit')} />
+            <Button fullWidth label={t('pass')} variant="secondary" onPress={() => send('pass')} />
+            {k === 'henyo' && <Button fullWidth variant="ghost" label="−5 s" onPress={() => send('penalty')} />}
+          </View>
+        </View>
+      </Screen>
+    );
   return (
     <Screen
       topInset
@@ -360,12 +391,20 @@ export function Stage({ s, send, now, exit, reset }: Props) {
       {k === 'gameshow' && !final && (
         <View style={css.row}>
           {s.names.map((x, i) => (
-            <View key={x} style={{ flex: 1, padding: 10, borderRadius: 10, backgroundColor: signTones[s.colors[i]??'dahon'].face }}>
-              <Txt bold center style={{color:signTones[s.colors[i]??'dahon'].ink}}>
+            <View
+              key={x}
+              style={{
+                flex: 1,
+                padding: 10,
+                borderRadius: 10,
+                backgroundColor: signTones[s.colors[i] ?? 'dahon'].face,
+              }}
+            >
+              <Txt bold center style={{ color: signTones[s.colors[i] ?? 'dahon'].ink }}>
                 {x}
               </Txt>
               <Entrance key={s.scores[i]}>
-                <Txt center variant="title" style={{color:signTones[s.colors[i]??'dahon'].ink}}>
+                <Txt center variant="title" style={{ color: signTones[s.colors[i] ?? 'dahon'].ink }}>
                   {s.scores[i]}
                 </Txt>
               </Entrance>
@@ -375,10 +414,14 @@ export function Stage({ s, send, now, exit, reset }: Props) {
       )}
       {ready ? (
         <View style={[css.center, { flexGrow: 1 }]}>
-          <View style={[css.center,{alignSelf:'stretch',height:188,overflow:'hidden',borderRadius:22}]}>
- <NightStage kind={k}/>
- {gift?null:<Entrance><GameSign game={findGame(k)!} size={94}/></Entrance>}
- </View>
+          <View style={[css.center, { alignSelf: 'stretch', height: 188, overflow: 'hidden', borderRadius: 22 }]}>
+            <NightStage kind={k} />
+            {gift ? null : (
+              <Entrance>
+                <GameSign game={findGame(k)!} size={94} />
+              </Entrance>
+            )}
+          </View>
           <Txt center variant="title">
             {gift ? t('private') : acting ? t('passTo') + ' ' + s.names[side] : k === 'bingo' ? t(s.pattern) : title}
           </Txt>
@@ -443,7 +486,16 @@ export function Stage({ s, send, now, exit, reset }: Props) {
             </Entrance>
           )}
           {k === 'gameshow' ? (
-            <Board s={s} send={send} />
+            <>
+              {review && s.chosen >= 0 && (
+                <Entrance>
+                  <Txt variant="title" center tone="accent">
+                    {s.names[s.chosen]} +{s.bank}
+                  </Txt>
+                </Entrance>
+              )}
+              <Board s={s} send={send} />
+            </>
           ) : k === 'bingo' ? (
             <Bingo s={s} send={send} />
           ) : gift ? (
@@ -477,7 +529,12 @@ export function Stage({ s, send, now, exit, reset }: Props) {
           ) : dance ? (
             <>
               <View style={[css.face, { backgroundColor: freeze ? p.sili : p.dahon, minHeight: 260 }]}>
-                {!freeze && <><NightStage kind={k}/><Pulse track={s.track} /></>}
+                {!freeze && (
+                  <>
+                    <NightStage kind={k} />
+                    <Pulse track={s.track} />
+                  </>
+                )}
                 <Txt center variant="hero" numberOfLines={1} adjustsFontSizeToFit>
                   {freeze ? t('freeze') : t('dance')}
                 </Txt>
@@ -509,7 +566,20 @@ export function Stage({ s, send, now, exit, reset }: Props) {
             </>
           ) : k === 'trivia' ? (
             <>
-              <View style={{flexDirection:'row',gap:4}}>{Array.from({length:s.total>20?10:s.total},(_,i)=><View key={i} style={{height:7,borderRadius:5,flex:1,backgroundColor:i/(s.total>20?10:s.total)<(s.turn+1)/s.total?p.parol:p.gabiPressed}}/>)}</View>
+              <View style={{ flexDirection: 'row', gap: 4 }}>
+                {Array.from({ length: s.total > 20 ? 10 : s.total }, (_, i) => (
+                  <View
+                    key={i}
+                    style={{
+                      height: 7,
+                      borderRadius: 5,
+                      flex: 1,
+                      backgroundColor:
+                        i / (s.total > 20 ? 10 : s.total) < (s.turn + 1) / s.total ? p.parol : p.gabiPressed,
+                    }}
+                  />
+                ))}
+              </View>
               <Txt variant="title">{word}</Txt>
               {s.order.map((i, j) => (
                 <Button

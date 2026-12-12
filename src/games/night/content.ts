@@ -4,7 +4,8 @@ import { extra } from './extra';
 import { quiz } from './quiz';
 export type Local = Record<Language, string>;
 export const local = (s: string): Local => {
-  const [fil, en = fil, ceb = fil] = s.split('/');
+  const parts = s.split('/');
+  const [fil, en = parts.length === 1 ? parts[0] : '', ceb = parts.length === 1 ? parts[0] : ''] = parts;
   return { fil, en, ceb };
 };
 export type Card = {
@@ -50,7 +51,7 @@ export const banks: Record<Deck, Card[]> = {
   stopdance: [],
 };
 // Category + level + append-only position. Never reorder a published group.
-const indices = new Map<string,number>();
+const indices = new Map<string, number>();
 for (const line of (words + '\n' + quiz + '\n' + extra).trim().split('\n')) {
   if (!line.trim()) continue;
   const [header, ...items] = line.trim().split('|');
@@ -61,8 +62,9 @@ for (const line of (words + '\n' + quiz + '\n' + extra).trim().split('\n')) {
     const answers = choices ? choices.split(';').map(local) : [];
     const points = weights ? weights.split(',').map(Number) : game === 'gameshow' ? [40, 30, 20, 10] : [];
     const difficulty = Number(level);
-    const prefix=[game,category,level].join('.');
-    const index=indices.get(prefix)??0;indices.set(prefix,index+1);
+    const prefix = [game, category, level].join('.');
+    const index = indices.get(prefix) ?? 0;
+    indices.set(prefix, index + 1);
     banks[game].push({
       id: [game, category, level, index].join('.'),
       category,

@@ -61,7 +61,13 @@ export function Setup({
   const forced = k === 'gameshow' || k === 'charades',
     personal = ['bingo', 'stopdance', 'monito'].includes(k);
   const [c, set] = useState(() => ({ ...options(k), ...previous }));
-  const [mode, select] = useState(forced||(!personal&&party?.games.includes(k)&&Object.keys(party.groups).length>0) ? 1 : personal || k === 'bringme' ? 2 : 0);
+  const [mode, select] = useState(
+    forced || (!personal && party?.games.includes(k) && Object.keys(party.groups).length > 0)
+      ? 1
+      : personal || k === 'bringme'
+        ? 2
+        : 0,
+  );
   const [names, write] = useState(() => guests.map((x) => x.name).join(', '));
   const [teams, rename] = useState(party?.teams.join(', ') ?? 'Parol, Capiz');
   const [advanced, show] = useState(false);
@@ -95,10 +101,10 @@ export function Setup({
     competitive = ['charades', 'henyo', 'trivia'].includes(k);
   const go = () => {
     let players = mode === 0 ? ['★'] : parseNames(mode === 1 ? teams : names);
-    if (!players.length && !themed) players = ['A', 'B'];
+    if (!players.length && !themed && mode !== 1) players = ['A', 'B'];
     const ids = players.map((x) =>
       mode === 1
-        ? party?.teams.indexOf(x) === -1
+        ? !party || party.teams.indexOf(x) === -1
           ? ''
           : 'team' + party?.teams.indexOf(x)
         : (guests.find((g) => g.name === x)?.id ?? ''),
@@ -107,7 +113,7 @@ export function Setup({
       ...c,
       theme: themed && !c.theme.trim() ? banks.monito[createRng(freshSeed()).int(banks.monito.length)].id : c.theme,
       names: players,
-      colors:mode===1&&party?party.colors:c.colors,
+      colors: mode === 1 && party ? party.colors : c.colors,
       team: mode === 1,
       ids: mode !== 0 && ids.every(Boolean) ? ids : [],
       party: party?.id ?? 'home',
@@ -156,7 +162,18 @@ export function Setup({
           onChangeText={mode === 1 ? rename : write}
         />
       )}
-      {mode===1&&party&&party.teams.join(', ')===teams&&party.teams.map((name,i)=><Txt key={i} tone="muted" variant="caption">{name} · {guests.filter(x=>party.groups[x.id]===i).map(x=>x.name).join(', ')}</Txt>)}
+      {mode === 1 &&
+        party &&
+        party.teams.join(', ') === teams &&
+        party.teams.map((name, i) => (
+          <Txt key={i} tone="muted" variant="caption">
+            {name} ·{' '}
+            {guests
+              .filter((x) => party.groups[x.id] === i)
+              .map((x) => x.name)
+              .join(', ')}
+          </Txt>
+        ))}
       {themed ? (
         <>
           <TextField

@@ -26,6 +26,7 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
   const [panel, tab] = useState(0),
     [prize, type] = useState(''),
     [error, fail] = useState(false);
+  const [detail, expand] = useState(-1);
   const queue = useRef(Promise.resolve());
   useFocusEffect(
     useCallback(() => {
@@ -67,6 +68,8 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
     await queue.current;
     await reload();
     winners(await raffle.listDraws());
+    expand(-1);
+    type('');
     tab(0);
   };
   const items = catalog.filter((g) => g.id !== 'party').map((g) => g.id);
@@ -202,10 +205,25 @@ export function Host({ members, reload }: { members: PartyMember[]; reload: () =
             {t('history')} · {t('summary')}
           </Txt>
           {results.map((x, i) => (
-            <Txt key={i}>
-              {d.games[x.kind].name} · {x.phase === 'final' ? t('final') : t('resume')} ·{' '}
-              {x.names.map((name, j) => name + ' ' + x.scores[j]).join(' / ')}
-            </Txt>
+            <View key={i}>
+              <Button
+                variant="secondary"
+                fullWidth
+                label={d.games[x.kind].name + ' · ' + (x.roundsPlayed?.length ?? 0) + ' ' + t('turn')}
+                onPress={() => expand(detail === i ? -1 : i)}
+              />
+              <Txt>
+                {d.games[x.kind].name} · {x.phase === 'final' ? t('final') : t('resume')} ·{' '}
+                {x.names.map((name, j) => name + ' ' + x.scores[j]).join(' / ')}
+              </Txt>
+              {detail === i &&
+                x.roundsPlayed?.map((round, j) => (
+                  <Txt key={j} variant="caption" tone="muted">
+                    {t('turn')} {round.turn + 1} ·{' '}
+                    {round.scores.map((score, index) => x.names[index] + ' ' + score).join(' · ')}
+                  </Txt>
+                ))}
+            </View>
           ))}
           {draws
             .filter((x) => p.prizes.includes(x.prize))

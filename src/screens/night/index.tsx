@@ -8,7 +8,7 @@ import { useRepositories } from '@/db/open';
 import { useI18n, useSettings } from '@/settings/settings-context';
 import { translate } from '@/i18n/night';
 import { freshSeed, newId } from '@/engine/seed';
-import {banks} from '@/games/night/content';
+import { banks } from '@/games/night/content';
 import { begin, step, ball, current, type Config, type Run, type Kind, type Action } from '@/games/night/logic';
 import type { GameSession } from '@/engine/session';
 import type { Party } from '@/party/night';
@@ -36,10 +36,15 @@ export function valid(value: unknown): value is Run {
     Array.isArray(s.names) &&
     s.names.length > 0 &&
     s.names.length === s.scores?.length &&
-    (s.kind==='bingo'||Object.hasOwn(banks,s.kind)) &&
-    Array.isArray(s.order)&&Array.isArray(s.colors)&&Array.isArray(s.pairs)&&Array.isArray(s.revealed)&&
-    s.names.every(x=>typeof x==='string'&&!!x.trim())&&s.scores.every(Number.isFinite)&&
+    (s.kind === 'bingo' || Object.hasOwn(banks, s.kind)) &&
+    Array.isArray(s.order) &&
+    Array.isArray(s.colors) &&
+    Array.isArray(s.pairs) &&
+    Array.isArray(s.revealed) &&
+    s.names.every((x) => typeof x === 'string' && !!x.trim()) &&
+    s.scores.every(Number.isFinite) &&
     Array.isArray(s.deck) &&
+    Array.isArray(s.roundsPlayed) &&
     Array.isArray(s.log) &&
     ['ready', 'count', 'playing', 'freeze', 'private', 'review', 'final'].includes(s.phase) &&
     (s.kind === 'bingo' ? s.cards?.length === s.names.length && Array.isArray(s.called) : !!current(s))
@@ -105,7 +110,7 @@ export function Night({ kind }: { kind: Kind }) {
       alive = false;
     };
   }, [kind, sessions, party, night]);
-  const running = !!s && !s.paused && s.phase !== 'final';
+  const running = !error && !!s && !s.paused && s.phase !== 'final';
   usePreventRemove(running, () => send('pause'));
   useFocusEffect(
     useCallback(() => {
@@ -125,7 +130,7 @@ export function Night({ kind }: { kind: Kind }) {
     }, [send]),
   );
   useEffect(() => {
-    if (!s?.end || s.paused) return;
+    if (!running || !s?.end || s.paused) return;
     let previous = Math.ceil((s.end - Date.now()) / 1000);
     const timer = setInterval(() => {
       const at = Date.now(),
@@ -142,7 +147,7 @@ export function Night({ kind }: { kind: Kind }) {
       }
     }, 100);
     return () => clearInterval(timer);
-  }, [s, kind, send]);
+  }, [s, kind, send, running]);
   const track =
     running && s?.phase === 'playing' && s.music && settings.soundEnabled && settings.musicVolume
       ? kind === 'trivia'
@@ -169,6 +174,7 @@ export function Night({ kind }: { kind: Kind }) {
     };
   }, [number, lang]);
   const beginGame = (c: Config) => {
+    if (live.current) return;
     const at = Date.now();
     apply({
       id: newId(kind),
@@ -182,6 +188,7 @@ export function Night({ kind }: { kind: Kind }) {
   };
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const reset = () => {
+    stopAllSounds();
     live.current = null;
     setSave(null);
     if (data) load({ ...data, saved: null });
@@ -227,7 +234,7 @@ export function Night({ kind }: { kind: Kind }) {
                 variant="ghost"
                 label={t('finish')}
                 onPress={() =>
-                  Alert.alert(t('finish') + '?', '', [
+                  Alert.alert(t('cancelMatch'), '', [
                     { text: d.common.cancel },
                     { text: d.common.done, onPress: () => dispatch('finish') },
                   ])
