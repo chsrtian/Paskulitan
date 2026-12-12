@@ -2,7 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { playSound, type SoundName } from './audio';
 import { haptics } from './haptics';
 import type { Event } from '@/games/night/logic';
-const cues: Record<Event | 'countdown.tick' | 'countdown.urgent' | 'ui.press', SoundName> = {
+const cues: Record<Event | 'countdown.tick' | 'countdown.urgent' | 'countdown.final' | 'ui.press', SoundName> = {
   'game.start': 'start',
   'round.start': 'ready',
   'answer.correct': 'right',
@@ -19,6 +19,7 @@ const cues: Record<Event | 'countdown.tick' | 'countdown.urgent' | 'ui.press', S
   'ball.call': 'ball',
   'ui.confirm': 'pop',
   'countdown.tick': 'clock',
+  'countdown.final':'rush',
   'countdown.urgent': 'urgent',
   'ui.press': 'touch',
 };

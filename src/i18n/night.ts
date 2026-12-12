@@ -1,5 +1,13 @@
 import type { Language } from './index';
 const copy = {
+ needPlayer:'Maglagay ng kahit isang pangalan./Add at least one contestant./Pagbutang og bisan usa ka ngalan.',
+ repeatName:'May kapangalan. Dagdagan ng inisyal./Duplicate name. Add an initial./Nay kaparehong ngalan. Dugangi og inisyal.',
+ longName:'Hanggang 40 karakter ang bawat pangalan./Use up to 40 characters per name./Hangtod 40 ka karakter matag ngalan.',
+ needGift:'Kulang ang regalo. Kailangan ng/Enter one gift per line. Minimum/Kulang ang regalo. Kinahanglan og',
+ firstUp:'Mauuna · susunod ang iba ayon sa listahan/First to play · then in list order/Mag-una · sunod ang uban sa lista',
+ exampleGifts:'Gamitin ang halimbawang regalo/Use sample gifts/Gamita ang pananglitan',
+ sample:'Bibingka,Parol,Tasa,Tsokolate,Alkansiya/Bibingka,Parol,Mug,Chocolate,Coin bank/Bibingka,Parol,Tasa,Tsokolate,Alkansiya',
+
   festive: 'Ilaw, niyebe at confetti/Lights, snow and confetti/Suga, niyebe ug confetti',
   source: 'Sanggunian/Source/Tinubdan',
   on: 'Bukas/On/Andar',

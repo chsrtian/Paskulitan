@@ -5,6 +5,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
 const sources = {
+  rush:require('../../assets/sounds/rush.wav'),
   clock: require('../../assets/sounds/clock.wav'),
   touch: require('../../assets/sounds/touch.wav'),
   start: require('../../assets/sounds/start.wav'),
@@ -52,7 +53,7 @@ function playerFor(name: SoundName): AudioPlayer {
   let p = players.get(name);
   if (!p) {
     // Limit native decoder residency on entry-level devices.
-    if (players.size >= 8) {
+    if (players.size >= 10) {
       const oldest = players.keys().next().value;
       if (oldest) {
         try {
@@ -61,7 +62,12 @@ function playerFor(name: SoundName): AudioPlayer {
         players.delete(oldest);
       }
     }
-    p = createAudioPlayer(sources[name]);
+    p = createAudioPlayer(sources[name],{updateInterval:100});
+    let playing=false;
+    p.addListener('playbackStatusUpdate', status=>{
+      if(status.playing && !playing) console.info('PKplaying',Date.now(),name,volume);
+      playing=status.playing;
+    });
     players.set(name, p);
   }
   players.delete(name);
@@ -88,8 +94,9 @@ export function playSound(name: SoundName): void {
     p.volume = volume;
     if (p.currentTime > 0 || p.playing) void p.seekTo(0).catch(() => {});
     p.play();
+    console.info('PKplay',Date.now(),name,volume);
   } catch {
-    // ignore: every sound has a visual equivalent
+    console.warn('PKaudioFailed',name)
   }
 }
 

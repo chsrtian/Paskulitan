@@ -99,7 +99,11 @@ export function Night({ kind }: { kind: Kind }) {
         warn(false);
         return;
       }
-      feedback(initial && kind === 'henyo' && g.seconds <= 10 ? 'countdown.urgent' : g.event, kind === 'gameshow');
+      if(kind==='henyo' && g.phase==='playing' && (initial || g.event==='game.resume')){
+        const sec=Math.ceil((g.end-game.updatedAt)/1000);
+        const cue=countCue(sec,undefined,false);
+        if(cue){console.info('PKtimer',Date.now(),sec,cue);feedback(cue)}
+      }else feedback(g.event, kind === 'gameshow');
     },
     [write, kind, dance],
   );
@@ -138,7 +142,7 @@ export function Night({ kind }: { kind: Kind }) {
           ? ['freeze', 'pop', 'podium']
           : kind === 'gameshow'
             ? ['show', 'strike', 'score', 'pop', 'podium']
-            : ['right', 'clock', 'urgent', 'pass', 'end', 'start', 'ready'],
+            : ['right', 'clock', 'urgent', 'rush', 'pass', 'end', 'start', 'ready'],
     );
     return () => {
       alive = false;
@@ -171,6 +175,7 @@ export function Night({ kind }: { kind: Kind }) {
       const at = Date.now(),
         sec = Math.ceil((s.end - at) / 1000);
       if (sec <= 0) {
+        console.info('PKtimer',at,0,s.phase);
         send('time', undefined, s.revision);
         return;
       }
@@ -179,7 +184,7 @@ export function Night({ kind }: { kind: Kind }) {
       second.current = sec;
       setTime(at);
       if (s.phase === 'count') feedback('countdown.tick');
-      else if (kind === 'henyo' || (kind !== 'stopdance' && sec <= 5)) feedback(cue);
+      else if (kind === 'henyo' || (kind !== 'stopdance' && sec <= 5)){ console.info('PKtimer',Date.now(),sec,cue);feedback(cue); }
     };
     tick();
     const timer = setInterval(tick, 80);

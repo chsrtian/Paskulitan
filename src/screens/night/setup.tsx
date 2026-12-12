@@ -1,3 +1,4 @@
+import { contestants } from '@/games/night/contestants';
 import { Library } from './library';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -97,11 +98,15 @@ export function Setup({
   const cats = k === 'bayong' || k === 'trip' ? [] : [...new Set(banks[k].map((x) => x.category))];
   const themed = k === 'bayong',
     competitive = ['charades', 'henyo', 'trivia'].includes(k);
+  const [first, choose]=useState(0);
+  const roster=contestants(names,first);
+  const short=c.prizes.filter(x=>x.trim()).length<c.rounds+2;
+  const reason=roster.error?t(roster.error):short?t('needGift')+' '+(c.rounds+2):'';
   const go = () => {
     let players = mode === 0 ? ['★'] : parseNames(mode === 1 ? teams : names);
     if (k === 'trip' && mode === 0)
       players = Array.from({ length: Math.min(100, Number(count) || 0) }, (_, i) => t('player') + ' ' + (i + 1));
-    if (themed && !players.length) players = [t('player')];
+    if(themed){ if(reason){fail(true);return;} players=roster.players; }
     if (!isMusic(k) && !players.length && mode !== 1) players = ['A', 'B'];
     const ids = players.map((x) =>
       mode === 1
@@ -140,7 +145,7 @@ export function Setup({
     <Screen
       footer={
         <>
-          {error && <Txt tone="danger">{t('invalid')}</Txt>}
+          {error && <Txt tone="danger">{themed?reason:t('invalid')}</Txt>}
           {resume && <Button fullWidth label={t('resume')} onPress={resume} />}
           <Button fullWidth size="lg" label={resume ? t('start') : d.detail.play} onPress={go} />
         </>
@@ -190,7 +195,7 @@ export function Setup({
           multiline
           value={mode === 1 ? teams : names}
           placeholder={themed ? 'Ana, Ben, Cora' : 'A, B'}
-          onChangeText={mode === 1 ? rename : write}
+          onChangeText={mode === 1 ? rename : v=>{write(v);choose(0);fail(false)}}
         />
       )}
       {mode === 1 &&
@@ -207,6 +212,9 @@ export function Setup({
         ))}
       {themed ? (
         <>
+          <Txt tone={roster.error && (names || error)?'danger':'accent'}>{roster.error && (names || error)?t(roster.error):t('people')+' · '+roster.players.length}</Txt>
+          {!roster.error && roster.players.length>1 && <PickRow title={t('firstUp')} labels={parseNames(names)} at={first} on={choose}/>}
+          {!c.prizes.some(x=>x.trim()) && <Button variant="secondary" label={t('exampleGifts')} onPress={()=>patch({prizes:t('sample').split(','),rounds:Math.min(3,Math.max(1,roster.players.length))})}/>}
           <TextField
             label={t('giftList')}
             multiline
@@ -214,6 +222,7 @@ export function Setup({
             value={c.prizes.join('\n')}
             onChangeText={(v) => patch({ prizes: v.split('\n'), rounds: 1 })}
           />
+          {short && <Txt tone={error?'danger':'muted'}>{t('needGift')} {c.rounds+2}</Txt>}
           {!!party?.prizes.length && (
             <Button
               variant="secondary"
@@ -248,7 +257,7 @@ export function Setup({
             </>
           )}
           {(competitive || k === 'bringme') &&
-            nums('seconds', t('seconds'), k === 'trivia' ? [0, 10, 20, 30, 60] : [15, 30, 60, 90, 120])}
+            nums('seconds', t('seconds'), k === 'trivia' ? [0, 10, 20, 30, 60] : k==='henyo'?[10,15,30,60,90,120]:[15, 30, 60, 90, 120])}
           {k === 'trivia' && toggle('music', t('track'))}
           {cats.length > 1 && (
             <>
