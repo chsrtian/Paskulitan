@@ -1,0 +1,22 @@
+{
+  "expo-animation": "eb23d849b480a689b92893c777b297489b08ea76b5ca9cbe0dbea1e8d22ae0d9",
+  "expo-design-system": "a52dc6c4b62f29bbe3539e920f88028e1840904a78e87267932b632a632aa477",
+  "expo-native-ui": "591caa2223cbe7353d96636e139f74bdaca143e4b36a743857cea2c088687833",
+  "expo-overview": "89730db681d559efbd65a4cb96dce9ae8edef3300affd74c63762257455a08c9",
+  "expo-project-structure": "1fcd3207226a7506088545cb61c71f34f23986b75a9a82678ca76ae3a87df3ad",
+  "expo-router": "ee074892abfa666bf9300881a5abaf447bdab289c8e907c763ce46edf8298452",
+  "paskulitan-audio-direction": "1db3f0da783f13e6981d25c361b7ce412bef0dbaeff16a801a6d5e4544672487",
+  "paskulitan-content-design": "6fbd2c08107e003221c71be63413d228e181a45c7d0219b72aedef65dd0f8d79",
+  "paskulitan-design": "069a021dec951daa6e2951fbe9d4aaa924f63e224ca8d7d7d6d24093dac1942d",
+  "paskulitan-game-direction": "260477a9f89c3d5535820315840aceabb2516969594ddbebe88ed69ad2de7b21",
+  "paskulitan-game-engine": "a06197158161fbc781d5c1d9afde0b4f339ffe256e03e41458dbd447c8eacbf5",
+  "paskulitan-game-feel": "55c881543eb283c9d2504d7ee3ac70a53550fac185a1bdd72aabd57730e82395",
+  "paskulitan-localization": "1e33e8d657f1d89fc34516239c7b949d53078e6faed9b1894456aa802a7bde15",
+  "paskulitan-motion-audio": "dbe9a383f7bd7a184d43c6fb12183aba3aa2176404f3eacc2ce8c6641ff8f911",
+  "paskulitan-quality": "ebf27483b0860b3f1f10af5bf04c07a75895460ba0b4f487b1715ec8ed5ee07b",
+  "paskulitan-ux": "f3df1db86dab465bf0d5b84a9dc7836431c532dd00b44ab421147e469c14e83b",
+  "systematic-debugging": "c9c4d99bfb0a14d469d707ce6f1903fbc997082cca616908026fa69aa2ad7492",
+  "test-driven-development": "253789b1234c7460e1b77fb2fe76cc70c8ed7dcc4984be1c97fd455680b3ddde",
+  "vercel-react-native-skills": "061ce9b96f2cfbf16e1a7636b8307f3adce50eb16b00641096a713e54a088ecc",
+  "verification-before-completion": "3b751e0717d34489f42ee04cd44a1d4b7609c59bd00717f428d79c6d87daf1a5"
+}

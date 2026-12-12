@@ -24,9 +24,10 @@ export function Home() {
   const compact = width < 380;
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: insets.bottom }}>
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
+    <ScrollView>
       {/* Hero: the street at night, flags overhead, a parol in the window. */}
-      <View style={[styles.hero, { paddingTop: insets.top }]}>
+      <View style={styles.hero}>
         <View style={styles.flags} pointerEvents="none">
           <Banderitas width={width} height={60} sag={20} />
         </View>
@@ -85,7 +86,7 @@ export function Home() {
           {d.home.footer}
         </Txt>
       </View>
-    </ScrollView>
+    </ScrollView></View>
   );
 }
 
