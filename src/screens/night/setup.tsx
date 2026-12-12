@@ -1,3 +1,4 @@
+import {Library} from './library';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Button } from '@/components/button';
@@ -62,7 +63,7 @@ export function Setup({
     personal = ['bingo', 'stopdance', 'monito'].includes(k);
   const [c, set] = useState(() => ({ ...options(k), ...previous }));
   const [mode, select] = useState(
-    forced || (!personal && party?.games.includes(k) && Object.keys(party.groups).length > 0)
+    k==='stopdance'?0:forced || (!personal && party?.games.includes(k) && Object.keys(party.groups).length > 0)
       ? 1
       : personal || k === 'bringme'
         ? 2
@@ -77,7 +78,7 @@ export function Setup({
     fail(false);
   };
   const nums = (
-    key: 'rounds' | 'seconds' | 'min' | 'max' | 'freeze' | 'auto' | 'target',
+    key: 'rounds' | 'seconds' | 'auto' | 'target',
     label: string,
     choices: number[],
   ) => (
@@ -101,7 +102,7 @@ export function Setup({
     competitive = ['charades', 'henyo', 'trivia'].includes(k);
   const go = () => {
     let players = mode === 0 ? ['★'] : parseNames(mode === 1 ? teams : names);
-    if (!players.length && !themed && mode !== 1) players = ['A', 'B'];
+    if (k!=='stopdance' && !players.length && !themed && mode !== 1) players = ['A', 'B'];
     const ids = players.map((x) =>
       mode === 1
         ? !party || party.teams.indexOf(x) === -1
@@ -112,6 +113,7 @@ export function Setup({
     const settings = {
       ...c,
       theme: themed && !c.theme.trim() ? banks.monito[createRng(freshSeed()).int(banks.monito.length)].id : c.theme,
+      free:k==='stopdance'&&mode===0,
       names: players,
       colors: mode === 1 && party ? party.colors : c.colors,
       team: mode === 1,
@@ -119,10 +121,10 @@ export function Setup({
       party: party?.id ?? 'home',
     };
     if (
-      ((mode === 1 || themed || k === 'stopdance') && players.length < 2) ||
+      ((mode === 1 || themed || (k==='stopdance'&&mode!==0)) && players.length < 2) ||
       (k === 'gameshow' && players.length !== 2) ||
       (k !== 'bingo' && !pool(c).length) ||
-      c.min > c.max ||
+
       players.length !== new Set(players.map((n) => n.toLowerCase())).size ||
       (themed && !/^\d{1,6}$/.test(c.budget))
     ) {
@@ -152,6 +154,7 @@ export function Setup({
         </Txt>
       </View>
       <Txt>{t(k)}</Txt>
+      {k==='stopdance' && <PickRow title={t('choose')} labels={[t('free'),t('elimination')]} at={mode===0?0:1} on={i=>select(i*2)}/>}
       {allow && <PickRow title={t('choose')} labels={[t('quick'), t('teams'), t('people')]} at={mode} on={select} />}
       {mode !== 0 && (
         <TextField
@@ -204,14 +207,11 @@ export function Setup({
             </>
           )}
           {k === 'henyo' && toggle('rapid', d.games.henyo.name)}
-          {k !== 'gameshow' && k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
+          {k !=='stopdance' && k !== 'gameshow' && k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
           {k === 'gameshow' && nums('target', t('target'), [50,100,150,200])}
           {k === 'stopdance' && (
             <>
-              <PickRow title={t('track')} labels={['Kanto', 'Plaza']} at={c.track} on={(track) => patch({ track })} />
-              {nums('min', t('min'), [5, 8, 12, 20])}
-              {nums('max', t('max'), [10, 15, 20, 30, 45])}
-              {nums('freeze', t('freeze'), [5, 8, 15, 30])}
+              <Library c={c} patch={patch}/>
               {toggle('moves', t('moves'))}
             </>
           )}

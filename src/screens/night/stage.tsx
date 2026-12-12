@@ -1,3 +1,5 @@
+import {Alert} from 'react-native';
+import {bundled,resolveSong} from '@/services/library';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
 import Animated, {
@@ -26,6 +28,7 @@ import { ball, current, type Action, type Run } from '@/games/night/logic';
 import { PickRow } from './setup';
 
 type Props = {
+ muted?:boolean;
   s: Run;
   now: number;
   send: (type: Action['type'], i?: number) => void;
@@ -87,7 +90,7 @@ function Pulse({ track }: { track: number }) {
   const a = useSharedValue(1),
     reduced = useMotionReduced();
   useEffect(() => {
-    if (!reduced) a.set(withRepeat(withTiming(1.16, { duration: track ? 225 : 250 }), -1, true));
+    if (!reduced) a.set(withRepeat(withTiming(1.16, { duration: 30000/(track||120) }), -1, true));
     return () => cancelAnimation(a);
   }, [a, track, reduced]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: a.get() }] }));
@@ -278,7 +281,7 @@ function Bingo({ s, send }: Pick<Props, 's' | 'send'>) {
     </>
   );
 }
-export function Stage({ s, send, now, exit, reset }: Props) {
+export function Stage({ s, send, now, exit, reset,muted }: Props) {
   const { d, lang } = useI18n(),
     t = translate(lang),
     k = s.kind;
@@ -321,7 +324,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
     <View style={css.row}>
       <View style={{ flex: 1 }}>
         <Txt tone="accent" bold variant="caption">
-          {title} {k==='gameshow'&&!final?' · '+t('target')+' '+s.target+' · #'+(s.turn+1):k !== 'bingo' && !final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
+          {title} {dance&&!final?' · '+t('turn')+' '+(s.turn+1):k==='gameshow'&&!final?' · '+t('target')+' '+s.target+' · #'+(s.turn+1):k !== 'bingo' && !final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
         </Txt>
         {!final && (acting || k === 'trivia') && (
           <Txt bold>
@@ -356,6 +359,33 @@ export function Stage({ s, send, now, exit, reset }: Props) {
       </View>
     </View>
   ) : undefined;
+  if(dance&&!final){
+    const songs=s.tracks.length?s.tracks:bundled,track=resolveSong(songs[s.track]),playing=s.phase==='playing';
+    const left=s.scores.filter(Boolean).length, won=!s.free&&left===1;
+    const controls=<Button fullWidth size="lg" variant={playing?'danger':'primary'} label={won?t('confirmWin'):playing?'Ⅱ  '+t('stopSong'):'▶  '+t('playSong')} onPress={()=>send(won?'finish':playing?'freeze':'start')}/>;
+    return <Screen topInset footer={height>430?controls:undefined} contentContainerStyle={{gap:10}}>
+     {header}
+     {muted&&<Txt tone="danger" center bold>{t('silent')}</Txt>}
+     <View style={[css.face,{backgroundColor:freeze?p.sili:p.dahon,minHeight:185,overflow:'hidden'}]}>
+       {playing&&<><NightStage kind={k}/><Pulse track={track.bpm}/></>}
+       <Txt variant="hero" numberOfLines={1} adjustsFontSizeToFit center>{won?winners[0]:freeze?t('freeze'):playing?t('dance'):t('ready')}</Txt>
+       <Bulbs/>
+     </View>
+     {height<=430&&controls}
+     <View style={css.row}>
+      <Button accessibilityLabel={t('beforeTrack')} variant="ghost" label="◀" onPress={()=>send('track',(s.track+songs.length-1)%songs.length)}/>
+      <Txt bold center style={{flex:1}}>{track.title}</Txt>
+      <Button accessibilityLabel={t('afterTrack')} variant="ghost" label="▶" onPress={()=>send('track',(s.track+1)%songs.length)}/>
+     </View>
+     {s.moves&&playing&&<Txt center>{word}</Txt>}
+     {!s.free&&<Txt center bold tone="accent">{t('left')} · {left}</Txt>}
+     {freeze&&!s.free&&<>
+      {!won&&<><Txt center>{t('outPlayer')}</Txt><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{s.names.map((n,i)=>s.scores[i]?<Button key={i} variant="secondary" label={n} onPress={()=>send('out',i)}/>:null)}</View></>}
+      {s.eliminated.length>0&&<Button variant="ghost" label={d.common.undo+' · '+s.names[s.eliminated.at(-1)!]} onPress={()=>send('undo')}/>}
+     </>}
+     {!won&&<Button variant="ghost" label={t('finish')} onPress={()=>Alert.alert(t('finish'),'', [{text:d.common.cancel},{text:d.common.done,onPress:()=>send('finish')}])}/>}
+    </Screen>
+  }
   if (wide)
     return (
       <Screen topInset contentContainerStyle={{ flexGrow: 1, gap: 6, paddingTop: 4 }}>
@@ -432,7 +462,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
             <View style={css.center}>
               <Parol size={90} />
               <Txt variant="title" tone="accent" center>
-                {gift ? t('closed') : !top ? t('zero') : winners.length > 1 ? t('tie') : t('win')}
+                {dance&&!top?t('ended'):gift ? t('closed') : !top ? t('zero') : winners.length > 1 ? t('tie') : t('win')}
               </Txt>
               {!gift && top > 0 && (
                 <Txt variant="display" center display={false} bold>
@@ -441,7 +471,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
               )}
             </View>
           </Entrance>
-          {!gift &&
+          {!gift && !dance &&
             scores.map((x, i) => (
               <Entrance key={i} delay={Math.min(5, i) * 90} zoom={false}>
                 <View style={[css.row, { backgroundColor: p.gabiRaised, borderRadius: 12, padding: 14 }]}>
@@ -505,44 +535,6 @@ export function Stage({ s, send, now, exit, reset }: Props) {
                 <Button fullWidth size="lg" label={t('open')} onPress={() => send('open')} />
               )}
             </View>
-          ) : dance ? (
-            <>
-              <View style={[css.face, { backgroundColor: freeze ? p.sili : p.dahon, minHeight: 260 }]}>
-                {!freeze && (
-                  <>
-                    <NightStage kind={k} />
-                    <Pulse track={s.track} />
-                  </>
-                )}
-                <Txt center variant="hero" numberOfLines={1} adjustsFontSizeToFit>
-                  {freeze ? t('freeze') : t('dance')}
-                </Txt>
-                {s.moves && (
-                  <Txt center bold>
-                    {word}
-                  </Txt>
-                )}
-                <Bulbs />
-              </View>
-              <Txt center>
-                {t('left')} · {s.scores.filter(Boolean).length}
-              </Txt>
-              {freeze && (
-                <>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {s.names.map((n, i) => (
-                      <Button
-                        key={i}
-                        variant={s.scores[i] ? 'secondary' : 'danger'}
-                        label={(s.scores[i] ? '✓ ' : '✕ ') + n}
-                        onPress={() => send('out', i)}
-                      />
-                    ))}
-                  </View>
-                  <Button label={t('next')} fullWidth onPress={() => send('next')} />
-                </>
-              )}
-            </>
           ) : k === 'trivia' ? (
             <>
               <View style={{ flexDirection: 'row', gap: 4 }}>

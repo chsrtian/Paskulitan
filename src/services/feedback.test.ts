@@ -3,11 +3,11 @@ import { music } from './feedback';
 import { audioActive, playSound, releaseSounds } from './audio';
 it('cleans up a loop, cancels deferred playback and suppresses background effects', async () => {
   const create = jest.mocked(createAudioPlayer);
-  const cancel = music(0, 0.5);
+  const cancel = music(0.5);
   cancel();
   await Promise.resolve();
   expect(create).not.toHaveBeenCalled();
-  const stop = music(1, 0.4);
+  const stop = music(0.4);
   await Promise.resolve();
   const player = create.mock.results[0].value;
   expect(player.play).toHaveBeenCalledTimes(1);

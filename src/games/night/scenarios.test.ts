@@ -121,22 +121,16 @@ it('hides private state on interruption and cannot reopen a closed envelope by r
   expect(act('close')).toBe(closed);
   expect(closed.turn).toBe(1);
 });
-it('varies dance boundaries within range and keeps the last dancer', () => {
-  const times = new Set<number>();
-  for (let seed = 0; seed < 40; seed++) {
-    const { start, act, expire } = run({ kind: 'stopdance', names: ['Ana', 'Ben', 'Cora'], min: 5, max: 7 }, seed);
-    const a = start();
-    times.add(a.end - 3500);
-    expect(expire().phase).toBe('freeze');
-    act('out', 1);
-    expire();
-    start();
-    expire();
-    act('out', 0);
-    expect(act('out', 2).scores).toEqual([0, 0, 1]);
-    expect(expire().phase).toBe('final');
-  }
-  expect(times).toEqual(new Set([5000, 6000, 7000]));
+it('keeps music under MC control even after long pauses and allows undo',()=>{
+ const {act}=run({kind:'stopdance',names:['A','B','C']});
+ expect(act('start').phase).toBe('playing');
+ expect(act('time').phase).toBe('playing');
+ expect(act('freeze').phase).toBe('freeze');
+ expect(act('out',0).scores).toEqual([0,1,1]);
+ expect(act('undo').scores).toEqual([1,1,1]);
+ expect(act('start').phase).toBe('playing');
+ expect(act('pause').phase).toBe('ready');
+ expect(act('resume').phase).toBe('ready');
 });
 it('allows the free center in lines and both diagonals, rejects near misses', () => {
   const { start, act, expire } = run({ kind: 'bingo', auto: 5 });

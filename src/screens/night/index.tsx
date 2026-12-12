@@ -13,6 +13,8 @@ import { begin, step, ball, current, type Config, type Run, type Kind, type Acti
 import type { GameSession } from '@/engine/session';
 import type { Party } from '@/party/night';
 import type { PartyMember } from '@/party/repository';
+import {bundled} from '@/services/library';
+import {playTrack,silence} from '@/services/transport';
 import { countCue } from '@/services/countdown';
 import { feedback, music } from '@/services/feedback';
 import { preloadSounds, stopAllSounds } from '@/services/audio';
@@ -62,6 +64,8 @@ export function Night({ kind }: { kind: Kind }) {
   const [error, fail] = useState(false);
   const [now, setTime] = useState(0);
   const s = save?.state;
+  const dance=kind==='stopdance';
+  const [musicError,warn]=useState(false);
   const second=useRef<number|undefined>(undefined);
   const queue = useRef(Promise.resolve());
   const write = useCallback(
@@ -77,6 +81,7 @@ export function Night({ kind }: { kind: Kind }) {
   );
   const apply = useCallback(
     (game: Save) => {
+      if(dance && game.state.phase!=='playing')silence(game.state.phase==='final');
       live.current = game;
       setSave(game);
       setTime(game.updatedAt);
@@ -85,9 +90,10 @@ export function Night({ kind }: { kind: Kind }) {
       if(g.paused||AppState.currentState!=='active'){stopAllSounds();return;}
       const initial=g.phase==='playing'&&g.event==='game.start'&&g.end>0;
       if(g.phase==='count'||initial)second.current=Math.ceil((g.end-game.updatedAt)/1000);
+      if(dance&&g.phase==='playing')return;
       feedback(initial && kind==='henyo' && g.seconds<=10?'countdown.urgent':g.event,kind==='gameshow');
     },
-    [write, kind],
+    [write, kind,dance],
   );
   const send = useCallback(
     (type: Action['type'], i?: number, revision?: number) => {
@@ -107,7 +113,7 @@ export function Night({ kind }: { kind: Kind }) {
           load({
             party: parties[0],
             guests,
-            saved: saved?.state.kind === kind && (kind!=='gameshow'||Array.isArray(saved.state.awards)) && saved.state.phase !== 'final' ? saved : null,
+            saved: saved?.state.kind === kind && (!dance||!!saved.state.tracks?.length) && (kind!=='gameshow'||Array.isArray(saved.state.awards)) && saved.state.phase !== 'final' ? saved : null,
           });
       })
       .catch(() => fail(true));
@@ -115,12 +121,13 @@ export function Night({ kind }: { kind: Kind }) {
     return () => {
       alive = false;
     };
-  }, [kind, sessions, party, night]);
+  }, [kind, sessions, party, night,dance]);
   const running = !error && !!s && !s.paused && s.phase !== 'final';
   usePreventRemove(running, () => send('pause'));
   useFocusEffect(
     useCallback(() => {
       const freeze = () => {
+        if(dance)silence(true);
         send('pause');
         stopAllSounds();
       };
@@ -133,7 +140,7 @@ export function Night({ kind }: { kind: Kind }) {
         blur.remove();
         freeze();
       };
-    }, [send]),
+    }, [send,dance]),
   );
   useEffect(() => {
     if (!running || !s?.end || s.paused) return;
@@ -152,15 +159,17 @@ export function Night({ kind }: { kind: Kind }) {
     const timer=setInterval(tick,80);
     return ()=>clearInterval(timer);
   }, [s,kind,send,running]);
-  const track =
-    running && s?.phase === 'playing' && s.music && settings.soundEnabled && settings.musicVolume
-      ? kind === 'trivia'
-        ? 2
-        : s.track
-      : -1;
-  useEffect(() => {
-    if (track >= 0) return music(track, settings.musicVolume);
-  }, [track, settings.musicVolume]);
+  const audible=running && s?.phase==='playing' && s.music && settings.soundEnabled && settings.musicVolume>0;
+  const track=audible&&dance?s.tracks[s.track]:undefined;
+  useEffect(()=>{
+    if(!track)return;
+    warn(false);
+    void playTrack(track,settings.musicVolume,bad=>{warn(bad);send('pause')});
+    return ()=>silence();
+  },[track,settings.musicVolume,send]);
+  useEffect(()=>{
+    if(audible&&kind==='trivia')return music(settings.musicVolume);
+  },[audible,kind,settings.musicVolume]);
   const number = running && s?.voice && settings.soundEnabled ? s.called.at(-1) : undefined;
   useEffect(() => {
     if (!number) return;
@@ -187,7 +196,7 @@ export function Night({ kind }: { kind: Kind }) {
       updatedAt: at,
       seq: 0,
       schemaVersion: 2,
-      state: begin(c, freshSeed()),
+      state: begin(dance&&!c.tracks.length?{...c,tracks:bundled}:c, freshSeed()),
     });
   };
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -226,6 +235,7 @@ export function Night({ kind }: { kind: Kind }) {
               {t('pause')}
             </Txt>
             <Txt>{t(kind)}</Txt>
+            {musicError&&<Txt tone="danger">{t('badAudio')}</Txt>}
             <Button label={t('resume')} fullWidth size="lg" onPress={() => dispatch('resume')} />
             <Button
               label={d.settings.sound + ' · ' + (settings.soundEnabled ? 'ON' : 'OFF')}
@@ -248,7 +258,7 @@ export function Night({ kind }: { kind: Kind }) {
           </Screen>
         ) : (
           <View style={{ flex: 1 }}>
-            <Stage s={s} now={now} send={dispatch} exit={exit} reset={reset} />
+            <Stage muted={!settings.soundEnabled||!settings.musicVolume} s={s} now={now} send={dispatch} exit={exit} reset={reset} />
           </View>
         ))}
     </>

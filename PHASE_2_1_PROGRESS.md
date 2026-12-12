@@ -10,3 +10,7 @@ Next B audio and timing, C music, D replacements, E polish, F verification and b
 ## B on 7e13210 • Rescore effects and couple final ten Henyo pulses to the round clock
 16 targeted tests passed. 22 PCM files checked. Analysis .expo/baseline-audio.log and .expo/cues.log. 18 regenerated effects plus clock. No listening or latency claim.
 Next C native picker, music transport and playlist, D through F pending. Build not started.
+
+## C on 7525d92 • Let the MC freeze music and keep a persistent local dance library
+20 tracks rendered, 15628300 bytes. 34 targeted tests, then 4 service checks after removing old loops. Added SDK picker, declared installed file system, asset and linking peers. Corrected picker mock timestamp flagged by tsc.
+Next D replacement games. E and F pending including fresh typecheck and build. Device import and interruptions untested.

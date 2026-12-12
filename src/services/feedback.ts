@@ -28,18 +28,13 @@ export function feedback(event: keyof typeof cues, show = false) {
   if (['answer.correct', 'score.increase', 'winner.reveal'].includes(event)) haptics.success();
   if (['ball.call', 'round.start'].includes(event)) haptics.heavy();
 }
-const tracks = [
-  require('../../assets/sounds/kanto.wav'),
-  require('../../assets/sounds/plaza.wav'),
-  require('../../assets/sounds/focus.wav'),
-];
-export function music(index: number, volume: number) {
+export function music(volume: number) {
   let p: AudioPlayer | undefined,
     alive = true;
   void setAudioModeAsync({ interruptionMode: 'doNotMix', shouldPlayInBackground: false })
     .then(() => {
       if (!alive) return;
-      p = createAudioPlayer(tracks[index]);
+      p = createAudioPlayer(require('../../assets/sounds/focus.wav'));
       p.volume = volume * 0.64;
       p.loop = true;
       p.play();

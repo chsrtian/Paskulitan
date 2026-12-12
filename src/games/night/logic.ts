@@ -16,9 +16,9 @@ export function options(kind: Kind) {
     seconds: kind === 'trivia' ? 20 : kind === 'bringme' ? 30 : 60,
     rounds: kind === 'trivia' ? 5 : 3,
     rapid: false,
-    min: 8,
-    max: 20,
-    freeze: 8,
+    free:false,
+    tracks:[] as string[],
+    eliminated:[] as number[],
     target: 100,
     pattern: 'horizontal' as Pattern,
     auto: 0,
@@ -85,7 +85,7 @@ export type Action = {
     | 'pass'
     | 'penalty'
     | 'strike' | 'select' | 'undo'
-    | 'out'
+    | 'out' | 'freeze' | 'track'
     | 'open'
     | 'close'
     | 'call'
@@ -143,16 +143,14 @@ export function begin(c: Config, seed: number): Run {
     !n ||
     c.names.some((x) => !x.trim()) ||
     new Set(c.names.map((x) => x.trim().toLowerCase())).size !== n ||
-    (['monito', 'stopdance'].includes(k) && n < 2) ||
+    ((k==='monito'||(k==='stopdance'&&!c.free)) && n<2) ||
     (k === 'gameshow' && n !== 2) ||
-    ![c.seconds, c.min, c.max, c.auto, c.freeze, c.target].every(Number.isSafeInteger) ||
+    ![c.seconds, c.auto, c.target].every(Number.isSafeInteger) ||
     !patterns.includes(c.pattern) ||
     c.auto < 0 ||
     c.target < 1 ||
 
-    c.min > c.max ||
-    c.min < 1 ||
-    c.freeze < 1 ||
+
     !Number.isInteger(c.rounds) ||
     c.rounds < 1 ||
     c.seconds < 0 ||
@@ -180,7 +178,7 @@ export function begin(c: Config, seed: number): Run {
     card: deck[0] ?? '',
     order: shuffle(range(4), rng),
     pairs: k === 'monito' ? gifts(n, rng) : [],
-    scores: range(n).map(() => (k === 'stopdance' ? 1 : 0)),
+    scores: range(n).map(() => (k === 'stopdance'&&!c.free ? 1 : 0)),
     called: [],
     balls:
       k === 'bingo'
@@ -263,9 +261,28 @@ export function step(s: Run, a: Action, now: number): Run {
       if (expired !== s) return step(expired, a, now);
     }
     return change(
-      { paused: true, phase: s.phase === 'private' ? 'playing' : s.phase, left: Math.max(0, s.end - now), end: 0 },
+      { paused: true, phase:k==='stopdance'&&s.phase==='playing'?'ready':s.phase === 'private' ? 'playing' : s.phase, left: Math.max(0, s.end - now), end: 0 },
       'game.pause',
     );
+  }
+  if(k==='stopdance'){
+    const left=s.scores.filter(Boolean).length;
+    if(t==='track'&&i>=0&&i<s.tracks.length)return change({track:i},'ui.confirm');
+    if(t==='finish')return final(!s.free&&left===1?{}:{ids:[],scores:s.scores.map(()=>0)});
+    if(t==='start' && s.phase!=='playing' && (s.free||left>1)){
+      const next=s.phase==='freeze';
+      return change({phase:'playing',end:0,turn:s.turn+Number(next),
+       card:s.deck[(s.turn+Number(next))%s.deck.length], eliminated:[],
+       roundsPlayed:next?record({}):s.roundsPlayed},'game.start');
+    }
+    if(s.phase==='playing'&&t==='freeze')return change({phase:'freeze'},'dance.freeze');
+    if(s.phase!=='freeze'||s.free)return s;
+    if(t==='out' && s.scores[i] && left>1)
+      return change({scores:points(i,-1),eliminated:[...s.eliminated,i]},'ui.confirm');
+    const last=s.eliminated.at(-1);
+    if(t==='undo' && last!==undefined)
+      return change({scores:points(last),eliminated:s.eliminated.slice(0,-1)},'ui.confirm');
+    return s;
   }
   if(k==='gameshow' && t==='undo' && !s.paused){
     const last=s.awards.at(-1);
@@ -279,9 +296,7 @@ export function step(s: Run, a: Action, now: number): Run {
   if (s.phase === 'count') {
     if (!due || t !== 'time') return s;
     const seconds =
-      k === 'stopdance'
-        ? s.min + rng.int(s.max - s.min + 1)
-        : k === 'bingo'
+      k === 'bingo'
           ? s.auto
           : ['monito', 'gameshow'].includes(k)
             ? 0
@@ -292,16 +307,6 @@ export function step(s: Run, a: Action, now: number): Run {
     if (s.phase === 'playing' && t === 'open' && now >= s.lock) return change({ phase: 'private' }, 'gift.open');
     if (s.phase === 'private' && t === 'close')
       return s.turn + 1 >= n ? final() : change({ turn: s.turn + 1, phase: 'playing', lock: now + 650 }, 'ui.confirm');
-    return s;
-  }
-  if (k === 'stopdance') {
-    if (s.phase === 'playing') return due ? change({ phase: 'freeze', end: until(s.freeze) }, 'dance.freeze') : s;
-    if (due || t === 'next') {
-      if (s.scores.filter(Boolean).length <= 1 || s.turn + 1 >= s.total) return final();
-      return { ...advance(true), roundsPlayed: record({}), phase: 'count', end: until(3) };
-    }
-    if (t === 'out' && i >= 0 && i < n && (!s.scores[i] || s.scores.filter(Boolean).length > 1))
-      return change({ scores: points(i, s.scores[i] ? -1 : 1) }, 'ui.confirm');
     return s;
   }
   if (k === 'bingo') {

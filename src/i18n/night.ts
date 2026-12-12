@@ -1,5 +1,19 @@
 import type { Language } from './index';
 const copy = {
+ free:'Sayaw lang/Free play/Sayaw lang',
+ elimination:'May tanggalan/Elimination/Naay tangtangay',
+ stopSong:'Itigil ang tugtog/Pause music/Hunonga ang musika',
+ playSong:'Patugtugin/Play music/Patukara',
+ beforeTrack:'Nakaraang tugtog/Previous track/Miaging tukar',
+ afterTrack:'Susunod na tugtog/Next track/Sunod nga tukar',
+ outPlayer:'Sino ang tanggal?/Who is out?/Pilia ang natangtang.',
+ importAudio:'Magdagdag ng musika/Import local music/Pagdugang og musika',
+ badAudio:'Hindi mabasa ang kanta. Pumili ng iba o tingnan ang espasyo./Cannot read track. Choose another or check storage./Dili mabasa ang tukar. Pili og lain o susiha ang espasyo.',
+ existsAudio:'Nasa listahan na./Already imported./Naa na sa lista.',
+ silent:'Naka-mute ang musika/Music muted/Walay tingog ang musika',
+ ended:'Tapos na ang sayawan!/Dance complete!/Human na ang sayaw!',
+ removeAudio:'Alisin ang kopya sa app?/Remove the app copy?/Tangtangon ang kopya sa app?',
+
  preview:'Pakinggan ang tunog/Preview sound/Paminawa ang tingog',
   henyo:
     'Iharap ang noo sa kakampi. Oo, hindi, puwede lang. Tama +1, pasa 0. Isang salita o tuloy-tuloy./Hold the phone at your forehead. Yes, no or maybe only. Correct +1, pass 0. Single or rapid./Iatubang sa kauban ang telepono sa agtang. Oo, dili o tingali ra. Sakto +1, labay 0.',

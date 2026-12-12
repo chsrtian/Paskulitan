@@ -11,7 +11,7 @@ const go = (s: Run, type: Action['type'], i = 0, now = 4000) => step(s, { type, 
 it('validates all localized decks', () => expect(validate()).toEqual([]));
 it('rejects invalid set ups', () => {
   expect(() => begin({ ...options('monito'), names: [] }, 1)).toThrow();
-  expect(() => begin({ ...options('stopdance'), min: 50, max: 10 }, 1)).toThrow();
+  expect(() => begin({ ...options('stopdance'), names:['A'] },1)).toThrow();
 });
 it('does not score after expiry, pause or a duplicate answer', () => {
   const a = live('henyo'),
@@ -83,11 +83,18 @@ it('keeps gifts one-to-one and concealed between turns', () => {
 });
 it('runs freeze cycles with host decisions', () => {
   let s = live('stopdance', 3);
-  s = go(s, 'time', 0, s.end);
-  expect(s.phase).toBe('freeze');
-  s = go(s, 'out', 1, s.end - 2000);
-  expect(s.scores).toEqual([1, 0, 1]);
-  expect(go(s, 'time', 0, s.end).phase).toBe('final');
+  s=go(s,'freeze');
+  s=go(s,'out',1);
+  s=go(s,'out',2);
+  expect(s.scores).toEqual([1,0,0]);
+  expect(go(s,'start')).toBe(s);
+  expect(go(s,'finish').phase).toBe('final');
+});
+it('supports free play without a competition',()=>{
+ let s=begin({...options('stopdance'),free:true,names:['★']},7);
+ s=go(s,'start');
+ expect(s.end).toBe(0);
+ expect(go(s,'finish').phase).toBe('final');
 });
 it('shares placements, never gives points for zero', () => {
   expect(placements([5, 5, 4, 0])).toEqual([3, 3, 1, 0]);

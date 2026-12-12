@@ -38,33 +38,8 @@ function save(name) {
   data.forEach((v, i) => b.writeInt16LE(Math.round(v * scale), 44 + 2 * i));
   writeFileSync('assets/sounds/' + name + '.wav', b);
 }
-for (const [name, pitches] of Object.entries({
-  touch: [81],
-  start: [60, 64, 67, 76],
-  ready: [67, 72],
-  urgent: [86, 86],
-  right: [76, 79, 84],
-  miss: [51, 45],
-  pass: [74, 67],
-  score: [72, 76, 79, 84, 88],
-  strike: [41, 40, 38],
-  freeze: [88, 76, 64, 52],
-  envelope: [72, 76, 83],
-  ball: [57, 69, 81],
-  end: [67, 64, 60],
-  show: [48, 55, 60, 64, 67, 72, 79],
-  podium: [60, 64, 67, 76, 72, 79, 76, 84, 88],
-})) {
-  const long = ['show', 'podium'].includes(name),
-    beat = long ? 0.145 : 0.075;
-  data = new Float32Array(rate * (pitches.length * beat + (long ? 0.8 : 0.22)));
-  pitches.forEach((p, i) => note(beat * i, p, long ? 0.75 : name === 'touch' ? 0.07 : 0.29, 1, 3));
-  if (name === 'strike') note(0, 42, 0.43);
-  if (name === 'envelope' || name === 'ball') note(0, 0, 0.19, 0.6, 2);
-  if (long) note(0.01, 48, 1.55);
-  save(name);
-}
-for (const [idx, name] of ['kanto', 'plaza', 'focus'].entries()) {
+{
+ const idx=2,name='focus';
   const beat = [0.5, 0.45, 0.625][idx];
   data = new Float32Array(rate * beat * 32);
   const motif = [

@@ -23,6 +23,7 @@ jest.mock('expo-sqlite', () => {
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({
     seekTo: jest.fn(() => Promise.resolve()),
+    addListener: jest.fn(()=>({remove:jest.fn()})),
     play: jest.fn(),
     pause: jest.fn(),
     remove: jest.fn(),
@@ -49,3 +50,6 @@ jest.mock('@expo-google-fonts/lilita-one', () => ({ LilitaOne_400Regular: 1, use
 // `react-native-reanimated/mock` (also used by expo-router's testing library) to src/testing/reanimated-mock.js.
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
+jest.mock('expo-document-picker',()=>({getDocumentAsync:jest.fn()}));
+jest.mock('expo-file-system/legacy',()=>({documentDirectory:'file:///docs/',cacheDirectory:'file:///cache/',getInfoAsync:jest.fn(async()=>({exists:false})),makeDirectoryAsync:jest.fn(),copyAsync:jest.fn(),deleteAsync:jest.fn(async()=>{}),readDirectoryAsync:jest.fn()}));

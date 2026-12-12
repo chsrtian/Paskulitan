@@ -1,0 +1,22 @@
+export const playlist = [
+{title:"Jingle Bells sa Plaza", bpm:124, source:require('../../assets/music/01.m4a') as number},
+{title:"Parol Parade", bpm:118, source:require('../../assets/music/02.m4a') as number},
+{title:"Noche Buena Groove", bpm:106, source:require('../../assets/music/03.m4a') as number},
+{title:"Pamaskong Sayawan", bpm:132, source:require('../../assets/music/04.m4a') as number},
+{title:"Capiz Carousel", bpm:112, source:require('../../assets/music/05.m4a') as number},
+{title:"Simbang Gabi Sunrise", bpm:102, source:require('../../assets/music/06.m4a') as number},
+{title:"Kanto Brass", bpm:128, source:require('../../assets/music/07.m4a') as number},
+{title:"Tansan Tambourine", bpm:121, source:require('../../assets/music/08.m4a') as number},
+{title:"Fiesta sa Looban", bpm:136, source:require('../../assets/music/09.m4a') as number},
+{title:"Mango Float Mambo", bpm:114, source:require('../../assets/music/10.m4a') as number},
+{title:"Puto Bumbong Hop", bpm:126, source:require('../../assets/music/11.m4a') as number},
+{title:"Aguinaldo Express", bpm:142, source:require('../../assets/music/12.m4a') as number},
+{title:"Pasko sa Barangay", bpm:116, source:require('../../assets/music/13.m4a') as number},
+{title:"Bibingka Boogie", bpm:130, source:require('../../assets/music/14.m4a') as number},
+{title:"Barkada Bells", bpm:120, source:require('../../assets/music/15.m4a') as number},
+{title:"Salu-salo Swing", bpm:108, source:require('../../assets/music/16.m4a') as number},
+{title:"Tala sa Bubong", bpm:112, source:require('../../assets/music/17.m4a') as number},
+{title:"Karaoke Break", bpm:122, source:require('../../assets/music/18.m4a') as number},
+{title:"Jeepney of Joy", bpm:138, source:require('../../assets/music/19.m4a') as number},
+{title:"Medya Noche Finale", bpm:134, source:require('../../assets/music/20.m4a') as number}
+];
