@@ -19,7 +19,7 @@ export function options(kind: Kind) {
     min: 8,
     max: 20,
     freeze: 8,
-    multiplier: 1,
+    target: 100,
     pattern: 'horizontal' as Pattern,
     auto: 0,
     budget: '300',
@@ -64,9 +64,9 @@ export interface Run extends Config {
   called: number[];
   balls: number[];
   cards: number[][];
-  strikes: number;
+  awards: { team:number; contestant:string; answer:number; card:string; turn:number; points:number }[];
   revealed: number[];
-  bank: number;
+
   chosen: number;
   log: { id: string; result: string }[];
   roundsPlayed: { turn: number; scores: number[]; card: string }[];
@@ -84,7 +84,7 @@ export type Action = {
     | 'hit'
     | 'pass'
     | 'penalty'
-    | 'strike'
+    | 'strike' | 'select' | 'undo'
     | 'out'
     | 'open'
     | 'close'
@@ -145,11 +145,11 @@ export function begin(c: Config, seed: number): Run {
     new Set(c.names.map((x) => x.trim().toLowerCase())).size !== n ||
     (['monito', 'stopdance'].includes(k) && n < 2) ||
     (k === 'gameshow' && n !== 2) ||
-    ![c.seconds, c.min, c.max, c.auto, c.freeze, c.multiplier].every(Number.isSafeInteger) ||
+    ![c.seconds, c.min, c.max, c.auto, c.freeze, c.target].every(Number.isSafeInteger) ||
     !patterns.includes(c.pattern) ||
     c.auto < 0 ||
-    c.multiplier < 1 ||
-    c.multiplier > 3 ||
+    c.target < 1 ||
+
     c.min > c.max ||
     c.min < 1 ||
     c.freeze < 1 ||
@@ -190,9 +190,9 @@ export function begin(c: Config, seed: number): Run {
           )
         : [],
     cards: k === 'bingo' ? range(n).map(() => deal(rng)) : [],
-    strikes: 0,
+    awards: [],
     revealed: [],
-    bank: 0,
+
     chosen: -1,
     log: [],
     roundsPlayed: [],
@@ -230,7 +230,7 @@ export function step(s: Run, a: Action, now: number): Run {
   const log = (result: string) => [...s.log, { id: s.card, result }];
   function advance(ready: boolean) {
     const turn = s.turn + Number(ready);
-    if (ready && turn >= s.total) return final();
+    if (ready && (k==='gameshow' ? Math.max(...s.scores)>=s.target : turn >= s.total)) return final();
     let deck = s.deck.slice(1);
     if (!deck.length && k !== 'bingo') {
       deck = shuffle(
@@ -245,7 +245,7 @@ export function step(s: Run, a: Action, now: number): Run {
         deck,
         card: deck[0] ?? '',
         order: shuffle(range(4), rng),
-        ...(ready ? { phase: 'ready', strikes: 0, bank: 0, chosen: -1, revealed: [], log: [], end: 0 } : {}),
+        ...(ready ? { phase: 'ready', chosen: -1, revealed: [], log: [], end: 0 } : {}),
         lock: now + 300,
       },
       ready ? 'game.start' : 'answer.pass',
@@ -266,6 +266,13 @@ export function step(s: Run, a: Action, now: number): Run {
       { paused: true, phase: s.phase === 'private' ? 'playing' : s.phase, left: Math.max(0, s.end - now), end: 0 },
       'game.pause',
     );
+  }
+  if(k==='gameshow' && t==='undo' && !s.paused){
+    const last=s.awards.at(-1);
+    if(!last || last.turn!==s.turn || now<s.lock) return s;
+    return change({phase:'playing',chosen:last.team,awards:s.awards.slice(0,-1),
+      revealed:s.revealed.filter(v=>v!==last.answer),scores:points(last.team,-last.points),
+      roundsPlayed:s.roundsPlayed.filter(r=>r.turn!==s.turn),lock:now+250},'ui.confirm');
   }
   if (s.phase === 'review') return t === 'next' ? advance(true) : s;
   if (s.phase === 'ready') return t === 'start' ? change({ phase: 'count', end: until(3) }, 'round.start') : s;
@@ -315,19 +322,17 @@ export function step(s: Run, a: Action, now: number): Run {
   if (due) return review({ log: log('?') });
   if (now < s.lock) return s;
   if (k === 'gameshow') {
-    const card = current(s)!;
-    const stealing = s.strikes === 3;
-    if (t === 'strike') {
-      if (stealing) return review({ scores: points(side, s.bank), chosen: side }, 'show.strike');
-      return change({ strikes: s.strikes + 1, lock: now + 350 }, 'show.strike');
-    }
-    if (t !== 'hit' || !card.answers[i] || s.revealed.includes(i)) return s;
-    const bank = s.bank + card.points[i] * s.multiplier,
-      revealed = [...s.revealed, i],
-      winner = stealing ? 1 - side : side;
-    if (stealing || revealed.length === card.answers.length)
-      return review({ bank, revealed, scores: points(winner, bank), chosen: winner }, 'score.increase');
-    return change({ bank, revealed, lock: now + 250 }, 'answer.correct');
+    if(t==='select' && (i===0||i===1)) return change({chosen:i},'ui.confirm');
+    const team=s.chosen;
+    if(team<0) return s;
+    if(t==='strike')return change({},'show.strike');
+    const card=current(s)!;
+    if(t!=='hit'||!Number.isInteger(i)||!card.answers[i]||s.revealed.includes(i))return s;
+    const value=card.points[i],scores=points(team,value),revealed=[...s.revealed,i];
+    const award={team,contestant:s.ids[team]??String(team),answer:i,card:s.card,turn:s.turn,points:value};
+    const patch={scores,revealed,awards:[...s.awards,award],lock:now+220};
+    return scores[team]>=s.target||revealed.length===card.answers.length
+      ? review(patch,'score.increase'):change(patch,'score.increase');
   }
   if (k === 'trivia')
     return t === 'hit' && s.order.includes(i)

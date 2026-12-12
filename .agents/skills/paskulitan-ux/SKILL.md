@@ -14,6 +14,9 @@ Assume all of these at once:
 - Loud room, uneven light, greasy fingers, a drink in the other hand.
 - No internet, low battery, cheap Android phone.
 
+## Owner checks
+Verify concentric geometry during rotation and at narrow widths. Keep major host controls reachable with large fonts and an open keyboard. Confirm additions beside the input. Physical party games follow the MC. Never choose a scorer, elimination or music stop for the host.
+
 ## Core flow rules
 
 - Open to playing in **3 taps or fewer**. No accounts, sign-in, onboarding carousel, or permission prompts before first play.

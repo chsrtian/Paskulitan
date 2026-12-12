@@ -1,5 +1,5 @@
 import { router, Stack, usePreventRemove } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState,useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Easing, useAnimatedReaction, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -20,7 +20,7 @@ import { useI18n, useMotionReduced } from '@/settings/settings-context';
 import { colors, motion, palette, radius, space } from '@/theme';
 
 /** Strong ease-out: fast start, long gentle deceleration so the last pegs tick by slowly. */
-const SPIN_EASING = Easing.bezier(0.12, 0.72, 0.1, 1);
+const SPIN_EASING = Easing.bezier(0.24, 0.02, 0.16, 1);
 const TICK_MIN_GAP_MS = 60;
 
 export function RaffleSpin() {
@@ -31,6 +31,7 @@ export function RaffleSpin() {
   const { width, height } = useWindowDimensions();
 
   const [state, setState] = useState<RaffleState>(() => raffleGame.createInitialState({}, 0));
+  const pending=useRef(false);
   const rotation = useSharedValue(0);
   const spinning = useSharedValue(false);
   const lastTick = useSharedValue(0);
@@ -57,6 +58,7 @@ export function RaffleSpin() {
   );
 
   const onSettled = useCallback(() => {
+    pending.current=false;
     spinning.set(false);
     setState((s) => reduceRaffle(s, { type: 'settled' }));
     playSound('fanfare');
@@ -65,6 +67,7 @@ export function RaffleSpin() {
 
   const spin = useCallback(
     async (from: RaffleState) => {
+      if(pending.current)return;
       const next = reduceRaffle(from, {
         type: 'spin',
         eligible: store.eligible,
@@ -73,10 +76,12 @@ export function RaffleSpin() {
         now: Date.now(),
       });
       if (next.phase !== 'spinning') return;
+      pending.current=true;
       // The winner is committed before the wheel moves: leaving mid-spin cannot re-roll it.
       try {
         await store.recordDraw(next.result.draw);
       } catch {
+        pending.current=false;
         toast({ message: d.errors.startupTitle, tone: 'warning' });
         return;
       }

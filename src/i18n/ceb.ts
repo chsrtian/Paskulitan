@@ -149,7 +149,7 @@ export const ceb: Dictionary = {
     entrantsTitle: 'Mga Kasali',
     entrantsCount: '{count} ka kasali',
     addLabel: 'Ngalan sa kasali',
-    addPlaceholder: 'Pwede daghan, bulagi og koma',
+    clearAll:'Tangtangon ang tanan?', keepHistory:'Magpabilin ang tala sa mga nakadaog.', addPlaceholder:'Koma o bag-ong linya',
     importParty: 'Kuhaa ang {count} ka bisita gikan sa Party',
     emptyTitle: 'Wala pay kasali',
     emptyBody: 'Isulat ang mga ngalan sa ibabaw, o i-paste ang tibuok lista.',

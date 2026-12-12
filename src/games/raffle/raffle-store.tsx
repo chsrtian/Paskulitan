@@ -15,6 +15,7 @@ interface RaffleStore {
   addNames(input: string | readonly string[]): Promise<{ added: string[]; duplicates: string[] }>;
   renameEntrant(id: string, name: string): Promise<'ok' | 'duplicate'>;
   /** Returns an undo function. */
+  clearAll():Promise<void>;
   removeEntrant(id: string): Promise<() => Promise<void>>;
   setPrize(prize: string): Promise<void>;
   setExcludePreviousWinners(value: boolean): Promise<void>;
@@ -147,13 +148,14 @@ export function RaffleProvider({ children }: { children: ReactNode }) {
       activeWinnerCount: draws.filter((d) => d.clearedAt === null).length,
       addNames,
       renameEntrant,
+      clearAll: async()=>{await raffle.clearAll();await reload()},
       removeEntrant,
       setPrize,
       setExcludePreviousWinners,
       recordDraw,
       startNewRound,
     };
-  }, [ready, entrants, draws, prize, exclude, addNames, renameEntrant, removeEntrant, setPrize, setExcludePreviousWinners, recordDraw, startNewRound]);
+  }, [raffle,reload,ready, entrants, draws, prize, exclude, addNames, renameEntrant, removeEntrant, setPrize, setExcludePreviousWinners, recordDraw, startNewRound]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

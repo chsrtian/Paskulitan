@@ -1,0 +1,8 @@
+# Phase 2.1
+Backup releases/Paskulitan-v0.2.apk • 37,966,776 bytes • SHA-256 E0E9F27826C0B55A608E99CA8FDB36FAB95B287E7BEE6F7836D93AA42D2DECC0
+com.paskulitan.app 0.2.0 code 1 debug certificate fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c.
+No ADB device. Preserve ignored android/ and Gradle caches. Each checkpoint records its parent. Use git log -1 for the current tip.
+
+## A on 7ae525f • Attribute individual Game Show awards and center all raffle layers
+55 targeted tests passed in .expo/a.log after red regression. Confirm wins before upsert. Bulk entry, inline confirmation and scoped clear. Screen evidence still pending.
+Next B audio and timing, C music, D replacements, E polish, F verification and build. No new build started.

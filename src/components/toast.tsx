@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           key={toast.key}
           entering={FadeIn.duration(150)}
           exiting={FadeOut.duration(150)}
-          style={[styles.wrap, { bottom: insets.bottom + space.md }]}
+          style={[styles.wrap, { top: insets.top + space.xs }]}
           pointerEvents="box-none"
         >
           <View
@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
           >
-            <Txt variant="body" style={styles.message}>
+            <Txt variant="caption" bold style={styles.message}>
               {toast.message}
             </Txt>
             {toast.actionLabel && toast.onAction && (
@@ -89,11 +89,11 @@ const styles = StyleSheet.create({
     paddingLeft: space.md,
     paddingRight: space.xs,
     borderRadius: radius.md,
-    backgroundColor: palette.capiz,
-    borderLeftWidth: 8,
-    borderLeftColor: palette.dahon,
+    backgroundColor: palette.capizMuted,
+
+
   },
-  warning: { borderLeftColor: palette.sili },
+  warning: { backgroundColor: palette.parol },
   message: { flex: 1, color: palette.tinta, paddingVertical: space.sm },
   action: { minHeight: touch.min, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.sm },
   actionPressed: { backgroundColor: palette.capizPressed },

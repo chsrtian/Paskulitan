@@ -101,7 +101,7 @@ export function Night({ kind }: { kind: Kind }) {
           load({
             party: parties[0],
             guests,
-            saved: saved?.state.kind === kind && saved.state.phase !== 'final' ? saved : null,
+            saved: saved?.state.kind === kind && (kind!=='gameshow'||Array.isArray(saved.state.awards)) && saved.state.phase !== 'final' ? saved : null,
           });
       })
       .catch(() => fail(true));

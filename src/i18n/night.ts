@@ -6,8 +6,12 @@ const copy = {
     'Ipasa sa aarte. Bawal magsalita! +1 bawat hula. Puwedeng lumaktaw./Pass to the actor. No talking! +1 per correct guess. Pass freely./Ipasa sa moarte. Ayaw pagsulti! +1 kada saktong tagna. Pwede molaktaw.',
   bringme:
     'Ipakita ang bagay. Sarili lang, dito lang, bawal tumakbo! Unang tama +1. Palitan kung wala./Show your own item. Stay here and walk. First match +1. Swap if unavailable./Ipakita ang kaugalingong butang. Dinhi ra, ayaw dagan. Unang sakto +1. Ilisi kon wala.',
-  gameshow:
-    'Gawang laro ang puntos, hindi survey. Salitan ang unang team. Host ang pipili. Sa 3 mali, isang agaw. Sa panalo ang lahat ng nabuksang puntos./Prepared points, no survey. Alternate control. Host matches answers. Three strikes give one steal. Winner gets all revealed points./Hinimo ang puntos, dili survey. Pulipuli ang team. Host mopili. Tulo ka sayop, usa ka agaw. Ang modaog makakuha sa nabuksang puntos.',
+  gameshow: 'Piliin ang unang nagtaas ng kamay. Buksan ang tamang sagot para sa kanya. Unang makaabot sa target ang panalo!/Pick who signaled first. Reveal their answer to give them its points. First to the target wins!/Pilia ang unang mipataas sa kamot. Ablihi ang iyang sakto nga tubag. Ang unang makaabot sa tumong maoy modaog!',
+  target:'Unahang makaabot sa/First to/Unahay og abot sa',
+  answering:'Sumasagot/Answering/Nagtubag',
+  buzz:'Sino ang nauna?/Who signaled first?/Kinsa ang nauna?',
+  undoAward:'Bawiin ang puntos/Undo last award/Bawia ang puntos',
+  confirmWin:'Itala ang panalo/Confirm winner/Irekord ang daog',
   trivia:
     'Salitan. Isang tap, pinal na. Tama +1. Walang dagdag sa bilis./Take turns. One tap locks the answer. Correct +1. No speed bonus./Pulipuli. Usang pindot, pinal na. Sakto +1. Walay bonus sa paspas.',
   monito:

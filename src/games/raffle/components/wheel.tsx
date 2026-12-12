@@ -21,11 +21,7 @@ export function segmentTones(count: number): number[] {
   return tones;
 }
 
-function labelFor(name: string, count: number): string {
-  const max = count <= 8 ? 14 : count <= 16 ? 11 : 8;
-  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
-}
-
+import {box,labelFor} from '../geometry';
 const R = 100; // drawing radius in viewBox units
 
 /** Static drawing of the segments. Memoized: spinning never re-renders it, only the transform moves. */
@@ -53,14 +49,14 @@ const Segments = memo(function Segments({ entrants }: { entrants: readonly Entra
             <Path d={d} fill={tone.face} stroke={palette.gabiDeep} strokeWidth={0.8} />
             {fontSize > 0 && (
               <SvgText
-                x={R - 10}
+                x={mid>90?-90:90}
                 y={fontSize * 0.35}
                 fontSize={fontSize}
                 fontWeight="bold"
                 fontFamily={fonts.bodyBold}
                 fill={tone.ink}
-                textAnchor="end"
-                transform={`rotate(${mid})`}
+                textAnchor={mid>90?"start":"end"}
+                transform={`rotate(${mid>90?mid+180:mid})`}
               >
                 {labelFor(e.name, n)}
               </SvgText>
@@ -82,12 +78,12 @@ interface WheelProps {
 export function Wheel({ entrants, rotation, size, accessibilityLabel }: WheelProps) {
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get()}deg` }] }));
   const bulbs = 20;
-  const inner = size * 0.86;
+
 
   return (
-    <View style={{ width: size, height: size + 18 }} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+    <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       {/* Marquee rim: static, so only the segment disc moves. */}
-      <Svg width={size} height={size} viewBox="-120 -120 240 240" style={styles.abs}>
+      <Svg width={size} height={size} viewBox={box} style={styles.abs}>
         <Circle r={116} fill={palette.parolEdge} />
         <Circle r={110} fill={palette.gabiDeep} />
         {Array.from({ length: bulbs }, (_, i) => {
@@ -95,17 +91,17 @@ export function Wheel({ entrants, rotation, size, accessibilityLabel }: WheelPro
           return <Circle key={i} cx={113 * Math.cos(a)} cy={113 * Math.sin(a)} r={3.6} fill={i % 2 ? palette.capiz : palette.parol} />;
         })}
       </Svg>
-      <Animated.View style={[styles.disc, { width: inner, height: inner, top: (size - inner) / 2, left: (size - inner) / 2 }, spinStyle]}>
-        <Svg width={inner} height={inner} viewBox="-102 -102 204 204">
+      <Animated.View style={[styles.disc, { width: size, height: size, top:0,left:0 }, spinStyle]}>
+        <Svg width={size} height={size} viewBox={box}>
           <Segments entrants={entrants} />
         </Svg>
       </Animated.View>
       {/* Hub and pointer stay still. */}
-      <Svg width={size} height={size + 18} viewBox="-120 -138 240 258" style={styles.abs} pointerEvents="none">
+      <Svg width={size} height={size} viewBox={box} style={styles.abs} pointerEvents="none">
         <Circle r={18} fill={palette.gabi} stroke={palette.parol} strokeWidth={4} />
         <Polygon points={starPoints(0, 0, 13, 5.5)} fill={palette.parol} />
-        <Polygon points="-17,-136 17,-136 0,-96" fill={palette.capiz} />
-        <Polygon points="-12,-132 12,-132 0,-102" fill={palette.sili} />
+        <Polygon points="-14,-119 14,-119 0,-91" fill={palette.capiz} />
+        <Polygon points="-10,-116 10,-116 0,-97" fill={palette.sili} />
       </Svg>
     </View>
   );

@@ -36,12 +36,14 @@ export function NameAdder({
     <TextField
       ref={ref}
       label={label}
+      multiline
+      style={{maxHeight:126}}
       placeholder={placeholder}
       value={text}
       onChangeText={setText}
       onSubmitEditing={submit}
-      submitBehavior="submit"
-      returnKeyType="done"
+      submitBehavior="newline"
+      returnKeyType="default"
       autoCapitalize="words"
       autoCorrect={false}
       trailing={

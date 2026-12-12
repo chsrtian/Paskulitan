@@ -1,0 +1,15 @@
+# Party design decisions
+Text and catalog evidence only. No video playback, listening or third-party media imports.
+
+| Reference | Observation | Adaptation and location |
+|---|---|---|
+| [Wheel of Names](https://wheelofnames.com/) | Entries, spin duration and sounds are separate controls | Freeze the eligible list at spin, use rate-limited crossings and a fixed pointer in raffle/spin.tsx and wheel.tsx. The coordinate fix follows our SVG inspection. |
+| [Family Feud](https://www.familyfeud.com/shop_play/celebrate-50-years-of-family-feud-at-home/) and [GMA](https://www.gmanetwork.com/entertainment/showbiznews/dingdong-dantes-na-distract-sa-sagot-na-t-ng-contestant/109723/) | A buzzer establishes priority and a host checks spoken answers against a ranked board | Tap contestant before authorizing each reveal in night/stage.tsx. Owner target replaces steals in night/logic.ts. |
+| [Kahoot!](https://kahoot.com/) [hosting](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game) | Commentary, explanation and end podium | Separate centered scores from the explanation in Stage. |
+| [Jackbox](https://www.jackboxgames.com/page/party-games) | Game-specific pitches and playful prompts | Short pitches on home rows, comic object stories in Kulitan. |
+| [Primer](https://primer.com.ph/tips-guides/2016/12/26/common-filipino-party-games/) and [The Beat](https://thebeat.asia/manila/vibe/pop-culture/hep-hep-hooray-iconic-christmas-party-games-every-pinoy-should-know) | MC judges the first object and freezes, festive parols frame gatherings | Host decisions in Stage, parol lights on Home. |
+| [Trip](https://printcolorcut.com/ph/christmas-party-games/trip-to-jerusalem/) | Remove a chair and stop music without warning | Display remaining minus one, manual stop in music stage. |
+| [ABS-CBN](https://corporate.abs-cbn.com/newsroom/news-releases/2019/11/12/abs-cbns-pera-o-bayong-makes-digital-comeback-kumu?lang=en) | Concealed bag versus a host offer | Precommit shuffled gifts, allow revised offers in Bayong. No money system. |
+| [UI Audio](https://kenney.nl/assets/ui-audio), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [OpenGameArt](https://opengameart.org/content/cc0-sound-effects), [Freesound](https://freesound.org/) | Kenney detail pages blocked in this pass. Public catalogs group effects by purpose and license, not phone-speaker suitability. | Keep separate tactile, answer and prize families, synthesize in scripts instead of importing recordings. |
+| [Expo Audio](https://docs.expo.dev/versions/latest/sdk/audio/) and [picker](https://docs.expo.dev/versions/latest/sdk/document-picker/) | Player lifetime is controllable and multiple picks can be cached for immediate access | Own one transport, copy to documents in services. |
+| [IPOPHL](https://www.ipophil.gov.ph/copyright/) and [Library of Congress](https://blogs.loc.gov/music/2010/12/jingle-bells/) | General author term of life plus 50 years. Pierpont died in 1893. | Use the historical Jingle Bells tune with new instrumentation. No modern recordings or unverified Filipino compositions. |

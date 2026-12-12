@@ -43,6 +43,11 @@ it.each(kinds)('renders %s setup and active controls at narrow dimensions', asyn
     const answer = current(s)!.answers[0].fil;
     expect(screen.queryByText(answer)).toBeNull();
     await fireEvent.press(screen.getByText(t('host')));
+    expect(screen.queryByText(answer)).toBeNull();
+    await fireEvent.press(screen.getByText('Ben'));
+    expect(send).toHaveBeenCalledWith('select',1);
+    await ui.rerender(<Stage {...props} s={step(s,{type:'select',i:1},5000)} />);
+    await fireEvent.press(screen.getByText(t('host')));
     expect(screen.getByText(answer)).toBeTruthy();
   }
   if (k === 'trivia') {

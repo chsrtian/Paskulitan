@@ -13,8 +13,8 @@ This skill decides **whether and how much**. `expo-animation` covers implementat
 |---|---|---|---|
 | Winner reveal, raffle result | Full celebration (up to 2.5 s, skippable by tap) | Fanfare | Success |
 | Countdown 3-2-1 | One punchy scale per number | Tick | Light |
-| Last 5 seconds | Color change, gentle pulse | Tick | none |
-| Time's up | Single hard cut to full-screen state | Buzzer | Medium |
+| Last 10 seconds | Color change, gentle pulse | Tick | none |
+| Time's up | Single hard cut to full-screen state | Gentle cadence | Medium |
 | Correct / pass | Under 150 ms | Short distinct pair | Light |
 | Navigation, settings, lists | Native default only | none | none |
 
@@ -22,7 +22,7 @@ This skill decides **whether and how much**. `expo-animation` covers implementat
 
 - Only `transform` and `opacity`, on the UI thread.
 - Celebration: at most about 40 moving views. Unmount them when done.
-- No blur, animated shadows, video backgrounds, or perpetual idle loops.
+- No blur, animated shadows, video backgrounds, or unbounded idle work. Pause optional seasonal effects offscreen.
 - Lottie or Skia only if a specific moment cannot be done with Reanimated, and the user accepts the size cost.
 - Never block input on an animation.
 - Reduced motion: replace celebration movement with a static winner frame and a fade.
@@ -31,7 +31,7 @@ This skill decides **whether and how much**. `expo-animation` covers implementat
 
 - Use `expo-audio` (`expo-av` is retired). Check the API against the project's SDK docs.
 - All audio is bundled. Current effects (`tick`, `pop`, `fanfare`) are synthesized by `scripts/generate-assets.mjs`; play them through `src/services/audio.ts`, which honors the mute setting and mixes with other apps.
-- Effects under 1 s and mono; compress to keep **total audio under 3 MB**.
+- Effects under 1 s and mono; measure compressed dance music separately. Harsh SFX are prohibited. Drive visual and sound feedback from one accepted event. Preload critical cues and check on speaker.
 - A persistent mute toggle is reachable from every game screen and is remembered.
 - Silence must be fully playable: every sound has a visual equivalent.
 - Stop audio when the app backgrounds. Do not fight a karaoke or party playlist: short effects only by default, background music off unless the user turns it on.

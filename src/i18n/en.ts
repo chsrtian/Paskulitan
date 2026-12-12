@@ -83,7 +83,7 @@ export const en: Dictionary = {
     gameshow: {
       name: 'Pinoy Game Show',
       tagline: 'Can you clear the board?',
-      about: 'Guess the prepared answers and steal the points.',
+      about: 'Pick the first hand up and award each answer.',
       steps: [
         'Split everyone into two teams.',
         'Read the question and guess the top answers.',
@@ -144,7 +144,7 @@ export const en: Dictionary = {
     entrantsTitle: 'Entrants',
     entrantsCount: '{count} entrants',
     addLabel: 'Entrant name',
-    addPlaceholder: 'Add several, separated by commas',
+    clearAll:'Clear all entrants?', keepHistory:'Past draws will stay in history.', addPlaceholder:'Commas or new lines',
     importParty: 'Add {count} guests from the Party',
     emptyTitle: 'No entrants yet',
     emptyBody: 'Type names above, or paste a whole list.',

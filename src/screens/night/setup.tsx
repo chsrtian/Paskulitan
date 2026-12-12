@@ -77,7 +77,7 @@ export function Setup({
     fail(false);
   };
   const nums = (
-    key: 'rounds' | 'seconds' | 'min' | 'max' | 'freeze' | 'auto' | 'multiplier',
+    key: 'rounds' | 'seconds' | 'min' | 'max' | 'freeze' | 'auto' | 'target',
     label: string,
     choices: number[],
   ) => (
@@ -204,8 +204,8 @@ export function Setup({
             </>
           )}
           {k === 'henyo' && toggle('rapid', d.games.henyo.name)}
-          {k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
-          {k === 'gameshow' && nums('multiplier', t('value'), [1, 2, 3])}
+          {k !== 'gameshow' && k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
+          {k === 'gameshow' && nums('target', t('target'), [50,100,150,200])}
           {k === 'stopdance' && (
             <>
               <PickRow title={t('track')} labels={['Kanto', 'Plaza']} at={c.track} on={(track) => patch({ track })} />

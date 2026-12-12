@@ -38,14 +38,15 @@ it('scores acting and replacement missions', () => {
   expect(c.card).not.toBe(b.card);
   expect(go(c, 'hit', 1, 5000).scores).toEqual([0, 1]);
 });
-it('awards a single steal after three strikes', () => {
-  let s = go(live('gameshow'), 'hit', 0);
-  for (let i = 0; i < 3; i++) s = go(s, 'strike', 0, 5000 + i * 1000);
-  expect(s.strikes).toBe(3);
-  s = go(s, 'hit', 1, 9000);
-  expect(s.scores[1]).toBeGreaterThan(0);
-  expect(go(s, 'hit', 2)).toBe(s);
-  expect(go(s, 'next').phase).toBe('final');
+it('rejects unassigned, repeated and rapid awards, including after restore', () => {
+ let s=live('gameshow');
+ expect(go(s,'hit',0)).toBe(s);
+ s=go(s,'select',1,5000);
+ s=go(s,'hit',0,5100);
+ expect(go(s,'hit',1,5100)).toBe(s);
+ expect(go(s,'hit',0,6000)).toBe(s);
+ const restored=JSON.parse(JSON.stringify(s));
+ expect(go(restored,'undo',0,6100).scores).toEqual([0,0]);
 });
 it('locks trivia and cycles unique questions', () => {
   const a = live('trivia'),

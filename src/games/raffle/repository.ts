@@ -58,6 +58,7 @@ export function createRaffleRepository(db: SqlDatabase) {
     },
 
     /** History keeps the winner's name snapshot, so removing an entrant never rewrites past draws. */
+    async clearAll(){await db.runAsync('DELETE FROM raffle_entrants WHERE party_id='+partyScope,[]);},
     async removeEntrant(id: string): Promise<void> {
       await db.runAsync('DELETE FROM raffle_entrants WHERE id = ?', [id]);
     },

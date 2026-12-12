@@ -124,6 +124,22 @@ function Secret({ word, compact = false }: { word: string; compact?: boolean }) 
     </>
   );
 }
+function Scores({s,active,send}:{s:Run;active:number;send?:Props['send']}){
+ const {lang}=useI18n(),t=translate(lang);
+ return <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+ {s.names.map((name,i)=>{
+ const tone=signTones[s.colors[i]??(i%2?'dahon':'sili')],selected=active===i;
+ const plus=s.event==='score.increase'?s.awards.at(-1)?.points:s.event==='answer.correct'?1:0;
+ return <Pressable key={i} accessibilityRole={send?'button':'text'} accessibilityState={{selected}}
+ disabled={!send||s.phase!=='playing'} onPress={()=>send?.('select',i)}
+ style={({pressed})=>({flexGrow:1,flexBasis:'46%',padding:6,opacity:pressed?0.75:1,
+ borderRadius:12,backgroundColor:tone.face,borderWidth:3,borderColor:selected?p.parol:p.gabiDeep})}>
+ <Txt center bold style={{color:tone.ink}}>{name}</Txt>
+ <Entrance key={s.scores[i]} zoom><Txt center variant="display" style={{color:tone.ink,fontVariant:['tabular-nums']}}>{s.scores[i]}</Txt></Entrance>
+ {active>=0 && <Txt center bold variant="caption" style={{color:tone.ink}}>{selected?'▶ '+t('answering')+(plus?' +'+plus:''):' '}</Txt>}
+ </Pressable>
+ })}</View>
+}
 function Board({ s, send }: Pick<Props, 's' | 'send'>) {
   const [host, show] = useState(false);
   const { lang } = useI18n(),
@@ -136,19 +152,10 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
       <Txt variant="title" center>
         {card.text[lang]}
       </Txt>
-      <Txt variant="label" bold center tone="accent">
-        {t('bank')} {s.bank} · ×{s.multiplier} {s.strikes === 3 && !review ? t('steal') : ''}
-      </Txt>
-      <View style={css.line}>
-        {[1, 2, 3].map((v) => (
-          <Txt key={v} tone={s.strikes >= v ? 'danger' : 'muted'} variant="title">
-            {s.strikes >= v ? '✕' : '○'}
-          </Txt>
-        ))}
-      </View>
+      {s.chosen<0 && <Txt center bold tone="accent">{t('buzz')}</Txt>}
       {card.answers.map((a, i) => {
         const on = s.revealed.includes(i),
-          visible = on || host || review;
+          visible = on || host;
         return (
           <Entrance key={i + String(on)} zoom={on}>
             <Pressable
@@ -188,11 +195,11 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
       })}
       {!review && (
         <>
-          <Button fullWidth label={host ? t('hide') : t('host')} variant="secondary" onPress={() => show(!host)} />
+          <Button fullWidth disabled={s.chosen<0} label={host ? t('hide') : t('host')} variant="secondary" onPress={() => show(!host)} />
           <Button
             fullWidth
             variant="danger"
-            label={'✕ ' + t('miss')}
+            disabled={s.chosen<0} label={'✕ ' + t('miss')}
             onPress={() => {
               show(false);
               send('strike');
@@ -200,6 +207,7 @@ function Board({ s, send }: Pick<Props, 's' | 'send'>) {
           />
         </>
       )}
+    {s.revealed.length>0 && <Button variant="ghost" label={t('undoAward')} onPress={()=>{show(false);send('undo')}}/>}
     </View>
   );
 }
@@ -277,7 +285,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
   const { width, height } = useWindowDimensions(),
     reduced = useMotionReduced();
   const side = s.turn % s.names.length,
-    active = k === 'gameshow' && s.strikes === 3 ? 1 - side : side;
+    active = k==='gameshow'?s.chosen:side;
   const card = current(s),
     word = card?.text[lang] ?? '',
     seconds = Math.max(0, Math.ceil((s.end - now) / 1000));
@@ -304,7 +312,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
             : s.event === 'show.strike'
               ? '✕'
               : s.event === 'score.increase'
-                ? '+' + s.bank
+                ? s.names[s.chosen]+' +'+s.awards.at(-1)?.points
                 : '';
   const wide = width > height && acting && s.phase === 'playing';
   const theme = banks.monito.find((x) => x.id === s.theme)?.text[lang] ?? s.theme;
@@ -313,9 +321,9 @@ export function Stage({ s, send, now, exit, reset }: Props) {
     <View style={css.row}>
       <View style={{ flex: 1 }}>
         <Txt tone="accent" bold variant="caption">
-          {title} {k !== 'bingo' && !final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
+          {title} {k==='gameshow'&&!final?' · '+t('target')+' '+s.target+' · #'+(s.turn+1):k !== 'bingo' && !final ? ' · ' + (s.turn + 1) + ' / ' + s.total : ''}
         </Txt>
-        {!final && (acting || k === 'trivia' || k === 'gameshow') && (
+        {!final && (acting || k === 'trivia') && (
           <Txt bold>
             {s.names[active]} · {s.scores[active]}
           </Txt>
@@ -332,7 +340,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
   const footer = ready ? (
     <Button fullWidth size="lg" label={t('ready')} onPress={() => send('start')} />
   ) : review ? (
-    <Button fullWidth size="lg" label={s.turn + 1 === s.total ? t('final') : t('next')} onPress={() => send('next')} />
+    <Button fullWidth size="lg" label={k==='gameshow'?(top>=s.target?t('confirmWin'):t('next')):s.turn + 1 === s.total ? t('final') : t('next')} onPress={() => send('next')} />
   ) : final ? (
     <>
       <Button fullWidth label={t('replay')} onPress={reset} />
@@ -388,30 +396,7 @@ export function Stage({ s, send, now, exit, reset }: Props) {
       contentContainerStyle={{ flexGrow: 1, gap: 10 }}
     >
       {header}
-      {k === 'gameshow' && !final && (
-        <View style={css.row}>
-          {s.names.map((x, i) => (
-            <View
-              key={x}
-              style={{
-                flex: 1,
-                padding: 10,
-                borderRadius: 10,
-                backgroundColor: signTones[s.colors[i] ?? 'dahon'].face,
-              }}
-            >
-              <Txt bold center style={{ color: signTones[s.colors[i] ?? 'dahon'].ink }}>
-                {x}
-              </Txt>
-              <Entrance key={s.scores[i]}>
-                <Txt center variant="title" style={{ color: signTones[s.colors[i] ?? 'dahon'].ink }}>
-                  {s.scores[i]}
-                </Txt>
-              </Entrance>
-            </View>
-          ))}
-        </View>
-      )}
+      {k==='gameshow' && !final && !ready && !count && <Scores s={s} active={active} send={send}/>}
       {ready ? (
         <View style={[css.center, { flexGrow: 1 }]}>
           <View style={[css.center, { alignSelf: 'stretch', height: 188, overflow: 'hidden', borderRadius: 22 }]}>
@@ -487,14 +472,8 @@ export function Stage({ s, send, now, exit, reset }: Props) {
           )}
           {k === 'gameshow' ? (
             <>
-              {review && s.chosen >= 0 && (
-                <Entrance>
-                  <Txt variant="title" center tone="accent">
-                    {s.names[s.chosen]} +{s.bank}
-                  </Txt>
-                </Entrance>
-              )}
-              <Board s={s} send={send} />
+              {review && top>=s.target && <Txt center variant="title" tone="accent">★ {winners[0]}</Txt>}
+              <Board key={s.chosen} s={s} send={send} />
             </>
           ) : k === 'bingo' ? (
             <Bingo s={s} send={send} />

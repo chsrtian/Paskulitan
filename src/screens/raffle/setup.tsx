@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { useCallback, useState,useEffect } from 'react';
+import { Alert,FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
@@ -42,12 +42,14 @@ export function RaffleSetup() {
   const prize = prizeDraft ?? store.prize;
   const canStart = store.entrants.length >= MIN_ENTRANTS;
 
+  const [notice,notify]=useState<{text:string}>();
+  useEffect(()=>{if(!notice)return;const id=setTimeout(()=>notify(undefined),3200);return ()=>clearTimeout(id)},[notice]);
   const reportAdd = ({ added, duplicates }: { added: string[]; duplicates: string[] }) => {
     if (added.length) playSound('pop');
     const parts = [];
     if (added.length) parts.push(f(d.raffle.added, { count: added.length }));
-    if (duplicates.length) parts.push(f(d.raffle.duplicates, { names: duplicates.join(', ') }));
-    if (parts.length) toast({ message: parts.join(' '), tone: duplicates.length ? 'warning' : 'info' });
+    if (duplicates.length) parts.push(f(d.raffle.duplicates, { names: duplicates[0]+(duplicates.length>1?' +'+(duplicates.length-1):'') }));
+    if (parts.length) notify({text:parts.join(' ')});
   };
 
   const commitPrize = () => {
@@ -82,25 +84,20 @@ export function RaffleSetup() {
         returnKeyType="done"
         maxLength={80}
       />
-      <ToggleRow
-        label={d.raffle.excludeLabel}
-        hint={d.raffle.excludeHint}
-        value={store.excludePreviousWinners}
-        onChange={(v) => void store.setExcludePreviousWinners(v)}
+      <NameAdder
+        label={d.raffle.addLabel}
+        placeholder={d.raffle.addPlaceholder}
+        onAdd={async (text) => reportAdd(await store.addNames(text))}
       />
+      <Txt variant="caption" bold tone="accent" numberOfLines={1} accessibilityLiveRegion="polite">{notice?.text??' '}</Txt>
       <View style={styles.entrantsHead}>
-        <Txt variant="title" accessibilityRole="header">
+        <Txt variant="body" bold accessibilityRole="header">
           {d.raffle.entrantsTitle}
         </Txt>
         <Txt variant="body" tone="accent" bold>
           {f(d.raffle.entrantsCount, { count: store.entrants.length })}
         </Txt>
       </View>
-      <NameAdder
-        label={d.raffle.addLabel}
-        placeholder={d.raffle.addPlaceholder}
-        onAdd={async (text) => reportAdd(await store.addNames(text))}
-      />
       {importable.length > 0 && (
         <Button
           label={f(d.raffle.importParty, { count: importable.length })}
@@ -121,6 +118,15 @@ export function RaffleSetup() {
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
+        ListFooterComponent={<>
+      <ToggleRow
+        label={d.raffle.excludeLabel}
+        hint={d.raffle.excludeHint}
+        value={store.excludePreviousWinners}
+        onChange={(v) => void store.setExcludePreviousWinners(v)}
+      />
+        {!!store.entrants.length && <Button label={d.raffle.clearAll} variant="ghost" onPress={()=>Alert.alert(d.raffle.clearAll,d.raffle.keepHistory,[{text:d.common.cancel},{text:d.common.remove,style:'destructive',onPress:()=>void store.clearAll()}])}/>}
+        </>}
         ListEmptyComponent={
           store.ready ? <EmptyState title={d.raffle.emptyTitle} body={d.raffle.emptyBody} /> : undefined
         }
@@ -186,7 +192,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: space.md, paddingBottom: space.xl },
   header: { gap: space.lg, paddingTop: space.md, paddingBottom: space.sm },
-  entrantsHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.xs },
+  entrantsHead: { flexDirection: 'row', flexWrap:'wrap',alignItems:'baseline', justifyContent: 'space-between', marginTop: space.xs },
   footerRow: { flexDirection: 'row', gap: space.xs },
   flex: { flex: 1 },
 });

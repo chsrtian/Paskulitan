@@ -156,7 +156,7 @@ export const fil = {
     entrantsTitle: 'Mga Kalahok',
     entrantsCount: '{count} kalahok',
     addLabel: 'Pangalan ng kalahok',
-    addPlaceholder: 'Puwedeng marami, paghiwalayin ng kuwit',
+    clearAll:'Alisin lahat ng kalahok?', keepHistory:'Mananatili ang tala ng mga nanalo.', addPlaceholder:'Kuwit o bagong linya',
     importParty: 'Kunin ang {count} bisita mula sa Party',
     emptyTitle: 'Wala pang kalahok',
     emptyBody: 'Isulat ang mga pangalan sa itaas, o i-paste ang buong listahan.',

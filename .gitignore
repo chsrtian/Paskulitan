@@ -45,3 +45,5 @@ example
 # local tooling
 .claude/settings.local.json
 coverage/
+
+/releases/*.apk

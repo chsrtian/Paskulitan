@@ -78,19 +78,37 @@ it('plays missions through a timeout and a skip', () => {
   expect(state().phase).toBe('final');
   expect(state().scores).toEqual([1, 1]);
 });
-it('transfers only revealed points on a failed steal then pays a clean sweep', () => {
-  const { start, act, state } = run({ kind: 'gameshow', rounds: 2, multiplier: 2 });
-  const round = start();
-  act('hit', 1);
-  act('hit', 1);
-  for (let i = 0; i < 4; i++) act('strike');
-  expect(state().scores).toEqual([current(round)!.points[1] * 2, 0]);
-  act('next');
-  start();
-  for (let i = 0; i < 4; i++) act('hit', i);
-  act('next');
-  expect(state().scores[1]).toBe(200);
-  expect(state().phase).toBe('final');
+it.each([100,101])('keeps a score ledger across boards up to %i', target=>{
+ const {start,act,state}=run({kind:'gameshow',target,rounds:1});
+ const first=current(start())!;
+ const scores=[0,0];
+ act('select',1);
+ expect(act('strike').scores).toEqual(scores);
+ first.points.forEach((v,i)=>{
+ const id=1-i%2;
+ act('select',id);scores[id]+=v;
+ expect(act('hit',i).scores).toEqual(scores);
+ });
+ expect(state().phase).toBe('review');
+ act('next');const second=current(start())!;
+ expect(state().scores).toEqual(scores);
+ expect(state().chosen).toBe(-1);
+ act('select',1);
+ for(let i=0;i<second.points.length && scores[1]<target;i++){
+ scores[1]+=second.points[i];act('hit',i);
+ }
+ expect(state().phase).toBe('review');
+ const undo=act('undo');expect(undo.scores[1]).toBeLessThan(target);
+ act('hit',undo.revealed.length);
+ expect(act('next').phase).toBe('final');
+ const final=state();expect(act('next')).toBe(final);expect(final.scores).toEqual(scores);
+});
+it('requires confirmation even on an exact 100',()=>{
+ const {start,act,state}=run({kind:'gameshow'});
+ const c=current(start())!;act('select',1);
+ c.answers.forEach((_,i)=>act('hit',i));
+ expect(state().scores).toEqual([0,100]);expect(state().phase).toBe('review');
+ expect(act('next').phase).toBe('final');
 });
 it('hides private state on interruption and cannot reopen a closed envelope by repeating close', () => {
   const { start, act } = run({ kind: 'monito', names: ['A', 'B', 'C'] });
