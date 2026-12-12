@@ -1,5 +1,6 @@
 import type { Language } from './index';
 const copy = {
+ preview:'Pakinggan ang tunog/Preview sound/Paminawa ang tingog',
   henyo:
     'Iharap ang noo sa kakampi. Oo, hindi, puwede lang. Tama +1, pasa 0. Isang salita o tuloy-tuloy./Hold the phone at your forehead. Yes, no or maybe only. Correct +1, pass 0. Single or rapid./Iatubang sa kauban ang telepono sa agtang. Oo, dili o tingali ra. Sakto +1, labay 0.',
   charades:

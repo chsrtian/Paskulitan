@@ -13,6 +13,7 @@ import { begin, step, ball, current, type Config, type Run, type Kind, type Acti
 import type { GameSession } from '@/engine/session';
 import type { Party } from '@/party/night';
 import type { PartyMember } from '@/party/repository';
+import { countCue } from '@/services/countdown';
 import { feedback, music } from '@/services/feedback';
 import { preloadSounds, stopAllSounds } from '@/services/audio';
 import { Screen } from '@/components/screen';
@@ -61,6 +62,7 @@ export function Night({ kind }: { kind: Kind }) {
   const [error, fail] = useState(false);
   const [now, setTime] = useState(0);
   const s = save?.state;
+  const second=useRef<number|undefined>(undefined);
   const queue = useRef(Promise.resolve());
   const write = useCallback(
     (game: Save) => {
@@ -79,7 +81,11 @@ export function Night({ kind }: { kind: Kind }) {
       setSave(game);
       setTime(game.updatedAt);
       write(game);
-      if (AppState.currentState === 'active') feedback(game.state.event, kind === 'gameshow');
+      const g=game.state;
+      if(g.paused||AppState.currentState!=='active'){stopAllSounds();return;}
+      const initial=g.phase==='playing'&&g.event==='game.start'&&g.end>0;
+      if(g.phase==='count'||initial)second.current=Math.ceil((g.end-game.updatedAt)/1000);
+      feedback(initial && kind==='henyo' && g.seconds<=10?'countdown.urgent':g.event,kind==='gameshow');
     },
     [write, kind],
   );
@@ -105,7 +111,7 @@ export function Night({ kind }: { kind: Kind }) {
           });
       })
       .catch(() => fail(true));
-    preloadSounds(['right', 'miss', 'urgent', 'pass']);
+    preloadSounds(kind==='gameshow'?['show','strike','score','pop','podium']:['right','clock','urgent','pass','end','start','ready']);
     return () => {
       alive = false;
     };
@@ -131,23 +137,21 @@ export function Night({ kind }: { kind: Kind }) {
   );
   useEffect(() => {
     if (!running || !s?.end || s.paused) return;
-    let previous = Math.ceil((s.end - Date.now()) / 1000);
-    const timer = setInterval(() => {
-      const at = Date.now(),
-        sec = Math.ceil((s.end - at) / 1000);
-      if (sec <= 0) {
-        send('time', undefined, s.revision);
-        return;
-      }
-      if (sec !== previous) {
-        previous = sec;
-        setTime(at);
-        if ((kind !== 'stopdance' || s.phase !== 'playing') && sec <= 5)
-          feedback(sec <= 3 ? 'countdown.urgent' : 'countdown.tick');
-      }
-    }, 100);
-    return () => clearInterval(timer);
-  }, [s, kind, send, running]);
+    const tick=()=>{
+      if(live.current?.state!==s||AppState.currentState!=='active')return;
+      const at=Date.now(),sec=Math.ceil((s.end-at)/1000);
+      if(sec<=0){send('time',undefined,s.revision);return;}
+      const cue=countCue(sec,second.current,s.paused);
+      if(!cue)return;
+      second.current=sec;
+      setTime(at);
+      if(s.phase==='count')feedback('countdown.tick');
+      else if(kind==='henyo'||(kind!=='stopdance'&&sec<=5))feedback(cue);
+    };
+    tick();
+    const timer=setInterval(tick,80);
+    return ()=>clearInterval(timer);
+  }, [s,kind,send,running]);
   const track =
     running && s?.phase === 'playing' && s.music && settings.soundEnabled && settings.musicVolume
       ? kind === 'trivia'

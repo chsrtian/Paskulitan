@@ -6,3 +6,7 @@ No ADB device. Preserve ignored android/ and Gradle caches. Each checkpoint reco
 ## A on 7ae525f • Attribute individual Game Show awards and center all raffle layers
 55 targeted tests passed in .expo/a.log after red regression. Confirm wins before upsert. Bulk entry, inline confirmation and scoped clear. Screen evidence still pending.
 Next B audio and timing, C music, D replacements, E polish, F verification and build. No new build started.
+
+## B on 7e13210 • Rescore effects and couple final ten Henyo pulses to the round clock
+16 targeted tests passed. 22 PCM files checked. Analysis .expo/baseline-audio.log and .expo/cues.log. 18 regenerated effects plus clock. No listening or latency claim.
+Next C native picker, music transport and playlist, D through F pending. Build not started.

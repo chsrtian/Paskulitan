@@ -1,4 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Button } from '@/components/button';
+import { playSound } from '@/services/audio';
+import { translate } from '@/i18n/night';
 import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -60,6 +63,7 @@ export function SettingsScreen() {
           value={settings.soundEnabled}
           onChange={(v) => update({ soundEnabled: v })}
         />
+        <Button variant="secondary" label={translate(lang)('preview')} disabled={!settings.soundEnabled||!settings.fxVolume} onPress={()=>playSound('right')}/>
         {(['musicVolume', 'fxVolume'] as const).map((key, i) => (
           <View key={key}>
             <Txt>

@@ -160,62 +160,9 @@ function encodePng(w, h, rgba) {
   ]);
 }
 
-// ---------------------------------------------------------------- sounds (22.05 kHz mono 16-bit)
-
-const RATE = 22050;
-function wav(samples) {
-  const peak = Math.max(...samples.map(Math.abs)) || 1;
-  const data = Buffer.alloc(samples.length * 2);
-  samples.forEach((v, i) => data.writeInt16LE(Math.round((v / peak) * 0.89 * 32767), i * 2));
-  const h = Buffer.alloc(44);
-  h.write('RIFF', 0);
-  h.writeUInt32LE(36 + data.length, 4);
-  h.write('WAVEfmt ', 8);
-  h.writeUInt32LE(16, 16);
-  h.writeUInt16LE(1, 20);
-  h.writeUInt16LE(1, 22);
-  h.writeUInt32LE(RATE, 24);
-  h.writeUInt32LE(RATE * 2, 28);
-  h.writeUInt16LE(2, 32);
-  h.writeUInt16LE(16, 34);
-  h.write('data', 36);
-  h.writeUInt32LE(data.length, 40);
-  return Buffer.concat([h, data]);
-}
-const synth = (seconds, fn) => Array.from({ length: Math.round(seconds * RATE) }, (_, i) => fn(i / RATE));
-const fade = (t, total, inS = 0.003, outS = 0.02) => Math.min(1, t / inS, (total - t) / outS);
-const bell = (f, t) =>
-  Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 3) +
-  0.5 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 5) +
-  0.25 * Math.sin(2 * Math.PI * f * 3.02 * t) * Math.exp(-t * 8);
-
-// Wooden "tik" of the wheel's pointer passing a peg.
-const tick = synth(0.035, (t) => (Math.sin(2 * Math.PI * 1900 * t) + 0.6 * Math.sin(2 * Math.PI * 950 * t)) * Math.exp(-t * 160) * fade(t, 0.035, 0.001, 0.005));
-
-// Soft pop for adding a name / starting a spin.
-const pop = synth(0.08, (t) => {
-  const f = 900 - 6000 * t;
-  return Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 40) * fade(t, 0.08);
-});
-
-// Winner chime: rising bell arpeggio into a held major chord.
-const notes = [523.25, 659.25, 783.99, 1046.5];
-const fanfare = synth(1.7, (t) => {
-  let v = 0;
-  notes.forEach((f, i) => {
-    const start = i * 0.11;
-    if (t >= start) v += bell(f, t - start) * (i === 3 ? 1.2 : 0.8);
-  });
-  if (t >= 0.45) for (const f of [523.25, 659.25, 783.99]) v += 0.35 * bell(f * 2, t - 0.45);
-  return v * fade(t, 1.7, 0.003, 0.3);
-});
-
 // ---------------------------------------------------------------- write
 
 out('assets/images/icon.png', render(1024, parol(0.92), C.gabi, 3));
 out('assets/images/adaptive-foreground.png', render(1024, parol(0.6), null, 3));
 out('assets/images/splash-parol.png', render(400, parol(0.95), null, 4));
 out('assets/images/favicon.png', render(48, parol(0.95), C.gabi, 6));
-out('assets/sounds/tick.wav', wav(tick));
-out('assets/sounds/pop.wav', wav(pop));
-out('assets/sounds/fanfare.wav', wav(fanfare));

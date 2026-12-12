@@ -1,5 +1,5 @@
 import { router, Stack, usePreventRemove } from 'expo-router';
-import { useCallback, useState,useRef } from 'react';
+import { useCallback, useState,useRef,useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Easing, useAnimatedReaction, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -14,7 +14,7 @@ import { Wheel } from '@/games/raffle/components/wheel';
 import { WinnerReveal } from '@/games/raffle/components/winner-reveal';
 import { MIN_ENTRANTS, raffleGame, reduceRaffle, type RaffleState } from '@/games/raffle/logic';
 import { useRaffle } from '@/games/raffle/raffle-store';
-import { playSound } from '@/services/audio';
+import { playSound,preloadSounds,stopAllSounds } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { useI18n, useMotionReduced } from '@/settings/settings-context';
 import { colors, motion, palette, radius, space } from '@/theme';
@@ -31,6 +31,7 @@ export function RaffleSpin() {
   const { width, height } = useWindowDimensions();
 
   const [state, setState] = useState<RaffleState>(() => raffleGame.createInitialState({}, 0));
+  useEffect(()=>{preloadSounds(['tick','pop','fanfare']);return stopAllSounds},[]);
   const pending=useRef(false);
   const rotation = useSharedValue(0);
   const spinning = useSharedValue(false);

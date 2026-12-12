@@ -18,7 +18,7 @@ const cues: Record<Event | 'countdown.tick' | 'countdown.urgent' | 'ui.press', S
   'dance.freeze': 'freeze',
   'ball.call': 'ball',
   'ui.confirm': 'pop',
-  'countdown.tick': 'tick',
+  'countdown.tick': 'clock',
   'countdown.urgent': 'urgent',
   'ui.press': 'touch',
 };
@@ -26,7 +26,7 @@ export function feedback(event: keyof typeof cues, show = false) {
   playSound(show && event === 'game.start' ? 'show' : cues[event]);
   if (['show.strike', 'answer.incorrect', 'dance.freeze'].includes(event)) haptics.warning();
   if (['answer.correct', 'score.increase', 'winner.reveal'].includes(event)) haptics.success();
-  if (['ball.call', 'round.start', 'countdown.urgent'].includes(event)) haptics.heavy();
+  if (['ball.call', 'round.start'].includes(event)) haptics.heavy();
 }
 const tracks = [
   require('../../assets/sounds/kanto.wav'),

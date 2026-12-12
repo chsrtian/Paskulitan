@@ -330,9 +330,9 @@ export function Stage({ s, send, now, exit, reset }: Props) {
         )}
       </View>
       {s.end > 0 && !count && (!dance || freeze) && (
-        <Txt variant="display" tone={seconds <= 5 ? 'danger' : 'accent'}>
-          {seconds}
-        </Txt>
+        <Entrance key={seconds<=10?seconds:'normal'} zoom={seconds<=10}>
+        <Txt variant="display" tone={seconds <= 10 ? 'danger' : 'accent'}>{seconds<=10?'! ':''}{seconds}</Txt>
+        </Entrance>
       )}
       {!final && <Button variant="ghost" label="Ⅱ" accessibilityLabel={t('pause')} onPress={() => send('pause')} />}
     </View>
