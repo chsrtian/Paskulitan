@@ -4,7 +4,7 @@ Offline-first Filipino Christmas party app for Android. React Native + Expo + Ty
 
 Tagline: *Ang saya ng Paskong Pinoy, nasa isang app!*
 
-**Status:** Phase 1 complete (architecture, UI shell, Raffle Roulette playable). See `PHASE_1_REPORT.md`. Phase 2 active. Read PHASE_2_PROGRESS.md and docs/GAME_DESIGN_RESEARCH.md. For new rounds use paskulitan-game-direction, paskulitan-game-feel, paskulitan-content-design and paskulitan-audio-direction. Run node scripts/sync-skills.mjs after changing skills.
+**Status:** v0.4.1 (code 4) released as a test-signed APK; all ten modules playable. Release history in `CHANGELOG.md`; phase reports and handoffs in `docs/history/` (latest: `docs/history/PHASE_2_2_PROGRESS.md`). Read docs/GAME_DESIGN_RESEARCH.md. User and developer docs live in `README.md` and `docs/`. For new rounds use paskulitan-game-direction, paskulitan-game-feel, paskulitan-content-design and paskulitan-audio-direction. Run node scripts/sync-skills.mjs after changing skills.
 
 ## Approved decisions (owner)
 

@@ -21,7 +21,7 @@ All ten modules have gameplay or host controls. See src/games/night for pure eng
 ## Outstanding work for continuation
 1. Read the current release log first. If successful, inspect APK with SDK apksigner and aapt, check embedded Hermes, sounds, package, ABI, signature and hash. Preserve a named test APK and share the actual path. If interrupted or failed, record the last error and preserve incremental build state. No success claim yet.
 2. Evaluate Doctor's peer findings before declaring standalone readiness. Check what is actually linked in the artifact. Final report still needs the native outcome, warnings and pending device results. No physical Android connection detected. Validate on device when available, particularly game transitions, secret handoffs, audio interruption, font scaling and party recovery. Native review of Filipino and Cebuano remains pending. Bundled music only. No pair exclusions.
-3. No Paskulitan Metro started. Port 8081 belongs to a different project (soniq-mobile), leave it alone. Only if memory permits after build, check for existing Paskulitan Metro, then use one free LAN port such as 8082 with Expo Go and one worker. Last observed Wi-Fi 10.0.49.182, reconfirm before offering URL or QR. node_modules/toqr available.
+3. No Paskulitan Metro started. Port 8081 belongs to a different project (soniq-mobile), leave it alone. Only if memory permits after build, check for existing Paskulitan Metro, then use one free LAN port such as 8082 with Expo Go and one worker. Reconfirm the current LAN address before offering a URL or QR. node_modules/toqr available.
 4. Handoff status only. Final completion and owner acceptance are pending.
 
 ## Git status before this handoff commit

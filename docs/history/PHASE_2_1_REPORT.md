@@ -10,7 +10,7 @@
 - No SQL migration required. Version 2 rows and party IDs stay in place. Retired games keep archived history. Gift pairs stay private. Pre-change unfinished Show and Dance sessions are archived because their rules changed. Finished results remain available.
 
 ## Assets
-[Reference decisions](docs/PHASE_2_1_REFERENCES.md) • [Attribution](assets/ATTRIBUTION.md) • [Track credits](assets/MUSIC.md)
+[Reference decisions](../../docs/PHASE_2_1_REFERENCES.md) • [Attribution](../../assets/ATTRIBUTION.md) • [Track credits](../../assets/MUSIC.md)
 
 - 20 new instrumental tracks, 15,628,300 bytes, 54–75 seconds each, 21 minutes 9 seconds total. One original arrangement of the historical Jingle Bells tune and 19 original compositions. No third-party recordings. The music selector no longer offers Kanto or Plaza. Focus remains for Trivia.
 - All 18 earlier effects were regenerated and a separate clock added. 19 mono PCM effects occupy 493,220 bytes vs 386,584 previously. New synthesis uses shaped attacks and decays. Old urgent energy above 2 kHz measured 12.45%, new under 0.01%. No listening inference. Scripts in scripts/cues.py and scripts/playlist.py use NumPy and local FFmpeg for music.

@@ -30,8 +30,13 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files and secrets
+.env
+.env.*
+!.env.example
+*.keystore
+keystore.properties
+local.properties
 
 # typescript
 *.tsbuildinfo
@@ -46,6 +51,24 @@ example
 .claude/settings.local.json
 coverage/
 
+# release binaries are distributed outside Git
 /releases/*.apk
+/releases/*.aab
+*.apk
+*.aab
 
 __pycache__/
+
+# build output, logs and local data
+.gradle/
+build/
+*.log
+*.hprof
+*.db
+*.sqlite
+*.sqlite3
+
+# editors and OS
+.vscode/
+.idea/
+Thumbs.db

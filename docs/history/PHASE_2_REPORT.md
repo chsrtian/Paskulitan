@@ -1,7 +1,7 @@
 # Paskulitan 0.2 • Android test candidate
 
 ## What changed
-The clean baseline was 7b14a0c with 65 passing tests. The project stays on Expo 58, React Native, Router, SQLite and TypeScript. See [research and creative direction](docs/GAME_DESIGN_RESEARCH.md), [asset provenance](assets/ATTRIBUTION.md), and [handoff](PHASE_2_PROGRESS.md). Codex 0.177.3 and Claude share 20 project skills. Third-party pins remain in skills-lock.json. The generated mirror uses skills-mirror.lock.json.
+The clean baseline was 7b14a0c with 65 passing tests. The project stays on Expo 58, React Native, Router, SQLite and TypeScript. See [research and creative direction](../../docs/GAME_DESIGN_RESEARCH.md), [asset provenance](../../assets/ATTRIBUTION.md), and [handoff](PHASE_2_PROGRESS.md). Codex 0.177.3 and Claude share 20 project skills. Third-party pins remain in skills-lock.json. The generated mirror uses skills-mirror.lock.json.
 
 Choose a game for quick play or open Party Manager to name a party, enter guests, prepare two teams and choose games. A new party is under History. Returning to a game offers the latest unfinished save for this party. Pausing freezes the remaining time. After an ungraceful process kill the last action checkpoint is used, so time since that action may be restored. Completing a match saves its raw scores. First through third receive 3, 2 and 1 party points, with shared ranks, skipped places and zero for no score. Only matched guest or team IDs compete. Quick play, forced early finishes, gifts and raffles earn no points. The two leaderboards are separate. Results are projections of unique SQLite sessions.
 

@@ -1,6 +1,6 @@
 # Paskulitan v0.4.1 • Phase 2.2
 
-Android ARM64 test candidate, code 4. UI checkpoint 574d196. See [research and decisions](docs/PHASE_2_2_REFERENCES.md) and [music credits](assets/MUSIC.md).
+Android ARM64 test candidate, code 4. UI checkpoint 574d196. See [research and decisions](../../docs/PHASE_2_2_REFERENCES.md) and [music credits](../../assets/MUSIC.md).
 
 ## Installed update
 
@@ -27,9 +27,9 @@ Installed com.paskulitan.app in place via adb install -r at 16:22:45 Manila on 1
 ## Vivo Y05 • v0.4.1 QA
 
 - Verified ARM64 com.paskulitan.app.qa, code 4 and matching v2 certificate. Installed with -r at 15:58 Manila. Installed SHA-256 matched 5DD8F657D3712C236B802CDA4FE9895837101391DB40629C299C52B0D0A55AEF. QA build took 56m56s after Expo regenerated the Android project.
-- [Home](docs/qa-041/home041.png), [Settings preview](docs/qa-041/preview041.png), [footer](docs/qa-041/footer041.png) and [Live sheet](docs/qa-041/sheet041.png) checked on the Vivo. Tested cycling, mirrored, chase and twinkle controls. Android gfxinfo sampled 403 home frames, 0 flagged janky and a 24 ms 95th percentile. This is a short sample only.
-- Verified the transport in both game setups and during play. [Trip](docs/qa-041/trip_freeze041.png) changed tracks, froze, went from 8 people and 7 chairs to 7 and 6, then restored the counts with Undo. Opening and dismissing Live Display left the round intact. [Stop Dance](docs/qa-041/stopplaying041.png) resumed its saved state, switched to Jingle Bells sa Plaza, played, paused and reached results through the new in-stage confirmation.
-- Edge paired over Wi-Fi again. It followed both music games. Resumed the original QA Bayong selection after the update. The browser initially showed only Capiz and the five numbered options. Confirming the choice showed [Bayong 2 · Bibingka](docs/qa-041/reveal0411280.png). Sharing stopped when the phone app went to the background.
+- [Home](../../docs/qa-041/home041.png), [Settings preview](../../docs/qa-041/preview041.png), [footer](../../docs/qa-041/footer041.png) and [Live sheet](../../docs/qa-041/sheet041.png) checked on the Vivo. Tested cycling, mirrored, chase and twinkle controls. Android gfxinfo sampled 403 home frames, 0 flagged janky and a 24 ms 95th percentile. This is a short sample only.
+- Verified the transport in both game setups and during play. [Trip](../../docs/qa-041/trip_freeze041.png) changed tracks, froze, went from 8 people and 7 chairs to 7 and 6, then restored the counts with Undo. Opening and dismissing Live Display left the round intact. [Stop Dance](../../docs/qa-041/stopplaying041.png) resumed its saved state, switched to Jingle Bells sa Plaza, played, paused and reached results through the new in-stage confirmation.
+- Edge paired over Wi-Fi again. It followed both music games. Resumed the original QA Bayong selection after the update. The browser initially showed only Capiz and the five numbered options. Confirming the choice showed [Bayong 2 · Bibingka](../../docs/qa-041/reveal0411280.png). Sharing stopped when the phone app went to the background.
 
 ## Evidence before the UI patch
 
