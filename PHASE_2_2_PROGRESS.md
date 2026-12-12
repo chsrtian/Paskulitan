@@ -28,3 +28,12 @@ G · release from 092da51. Run once with the existing low-memory ARM64 command w
 The initial release finished in 15m21s and is preserved as .expo/pre-polish-040.apk. Superseded before install by the owner's UI request. Target now 0.4.1, code 4. Shared transport, Live sheet, cleaner about, licenses, folded parol and five light settings. Run the patched QA APK first, then the patched release. Do not install the earlier output. Preserve phone data.
 
 0.4.1 prebuild automatically regenerated the ignored Android tree. Restored the package.json android script and ran scripts/prepare-android.mjs. Verified generated version 0.4.1 code 4, QA property, CMake path guard and exact debug certificate SHA-256. Reuse these folders. Typecheck, Expo lint, PCM and 27 focused tests passed.
+
+Polish checkpoint 574d196. 131/131 tests (21 suites) passed in .expo/all041.log. QA ARM64 started about 15:01 Manila with -PpaskulitanQA. See .expo/qa041.log. Check for completion before rebuilding. Verify code 4 and matching v2 certificate, install with -r and retest. Final release will use .expo/release-v041.log and releases/Paskulitan-v0.4.1.apk.
+
+15:57 Manila. QA log .expo/qa041.log reached R8. The release command waits for QA BUILD SUCCESSFUL and preserves .expo/qa041.apk before building .expo/release-v041.log. QA install is queued behind package and signer checks. Preserve existing processes. Check both logs and installed versions before resuming.
+
+QA completed in 56m56s and installed at 15:58 with matching hash. Physical UI, lights, play and freeze, Trip elimination and undo, Stop Dance completion, recovered Bayong reveal and LAN Edge retest passed. Evidence docs/qa-041 and .expo/evidence. Main ARM64 build started at 15:58. See .expo/release-v041.log. Final copy, validation and adb install -r are queued in session 53763 after success. Verify installed hash and retained Henyo Resume before final commit.
+
+## Delivered · 574d196 plus verification records
+Release successful in 24m07s. APK releases/Paskulitan-v0.4.1.apk, installed and hash verified 16:22:45 Manila, past 16:00 target. All queued processes completed. Main app launched and retained English and Henyo Resume. Disabled only the separate QA package after testing to avoid a duplicate icon. Re-enable with adb shell pm enable --user 0 com.paskulitan.app.qa before future isolated tests. No build pending. See PHASE_2_2_REPORT.md. Next owner review on the phone, especially speaker sound.
