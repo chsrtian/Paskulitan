@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates Paskulitan's original brand images and sound effects from code.
+ * Generates Paskulitan's original brand images from code.
  * No downloads, no third-party assets: everything here is self-made (see assets/ATTRIBUTION.md).
  *
  *   node scripts/generate-assets.mjs

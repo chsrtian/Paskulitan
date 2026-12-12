@@ -1,7 +1,6 @@
-import { Alert } from 'react-native';
 import { bundled, resolveSong } from '@/services/library';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
+import { Alert, AccessibilityInfo, View, useWindowDimensions, StyleSheet, Pressable } from 'react-native';
 import Animated, {
   FadeIn,
   ZoomIn,
@@ -304,7 +303,7 @@ export function Stage({ s, send, now, exit, reset, muted, festive = true }: Prop
     <Button
       fullWidth
       variant="secondary"
-      disabled={!s.revealed.length}
+      disabled={!s.awards?.length}
       label={t('undoAward')}
       onPress={() => send('undo')}
     />

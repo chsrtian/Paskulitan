@@ -1,6 +1,6 @@
 # Asset attribution
 
-Phase 2.1 • All SFX including clock, tick, pop, fanfare (touch, start, ready, urgent, right, miss, pass, score, strike, freeze, envelope, ball, end, show, podium) are original project-owned synthesis by Paskulitan in scripts/cues.py. No samples or recordings. Mono 24 kHz. Optional quiz bed focus from scripts/night-audio.mjs is project-owned. See MUSIC.md for all 20 tracks and scripts/playlist.py for their scores. Loops exceed 300 KB for offline musical continuity. Optional TTS uses device voices only.
+Phase 2.1 • All SFX including clock, tick, pop, fanfare (touch, start, ready, urgent, right, miss, pass, score, strike, freeze, envelope, ball, end, show, podium) are original project-owned synthesis by Paskulitan in scripts/cues.py. No samples or recordings. Mono 24 kHz. Optional quiz bed focus from scripts/night-audio.mjs is project-owned. See MUSIC.md for all 20 tracks and scripts/playlist.py for their scores. Loops exceed 300 KB for offline musical continuity.
 
 Every asset shipped in Paskulitan must be self-made, CC0/public domain, or under an open license, and listed here.
 

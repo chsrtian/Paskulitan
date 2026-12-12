@@ -6,6 +6,7 @@ import Svg, { Circle, G, Path, Polygon, Text as SvgText } from 'react-native-svg
 import type { Entrant } from '@/games/raffle/logic';
 import { starPoints } from '@/illustrations/shapes';
 import { fonts, palette } from '@/theme';
+import { box, labelFor } from '../geometry';
 
 const TONES = [
   { face: palette.sili, ink: palette.capiz },
@@ -21,7 +22,6 @@ export function segmentTones(count: number): number[] {
   return tones;
 }
 
-import { box, labelFor } from '../geometry';
 const R = 100; // drawing radius in viewBox units
 
 /** Static drawing of the segments. Memoized: spinning never re-renders it, only the transform moves. */

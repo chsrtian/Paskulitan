@@ -3,6 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const path = 'android/app/build.gradle';
 let build = readFileSync(path, 'utf8');
 if (!build.includes('signingConfig signingConfigs.debug')) throw Error('Expected local Expo debug signing');
+const { expo } = JSON.parse(readFileSync('app.json', 'utf8'));
+if (!build.includes("applicationId '" + expo.android.package + "'")) throw Error('Unexpected application ID');
+build = build
+  .replace(/versionCode \d+/, 'versionCode ' + expo.android.versionCode)
+  .replace(/versionName "[^"]+"/, 'versionName "' + expo.version + '"');
 if (!build.includes('windows-build.cmake')) {
   if (!build.includes('defaultConfig {') || !build.includes('// extraPackagerArgs = []'))
     throw Error('Unexpected prebuild layout');
@@ -17,5 +22,5 @@ if (!build.includes('windows-build.cmake')) {
         }`,
     )
     .replace('// extraPackagerArgs = []', 'extraPackagerArgs = ["--max-workers", "1"]');
-  writeFileSync(path, build);
 }
+if (build !== readFileSync(path, 'utf8')) writeFileSync(path, build);

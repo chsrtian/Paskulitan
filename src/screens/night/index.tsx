@@ -95,7 +95,10 @@ export function Night({ kind }: { kind: Kind }) {
       }
       const initial = g.phase === 'playing' && g.event === 'game.start' && g.end > 0;
       if (g.phase === 'count' || initial) second.current = Math.ceil((g.end - game.updatedAt) / 1000);
-      if (dance && g.phase === 'playing') return;
+      if (dance && g.phase === 'playing'){
+        warn(false);
+        return;
+      }
       feedback(initial && kind === 'henyo' && g.seconds <= 10 ? 'countdown.urgent' : g.event, kind === 'gameshow');
     },
     [write, kind, dance],
@@ -186,7 +189,6 @@ export function Night({ kind }: { kind: Kind }) {
   const track = audible && dance ? s.tracks[s.track] : undefined;
   useEffect(() => {
     if (!track) return;
-    warn(false);
     void playTrack(track, settings.musicVolume, (bad) => {
       warn(bad);
       send('pause');

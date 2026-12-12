@@ -22,3 +22,10 @@ Next E seasonal motion, Trivia and content. F and Android build pending. No ADB 
 ## E on 9b24079 • Polish team standings, holiday ambience and sixty Kulitan challenges
 68 targeted tests passed after adjusting the narrow layout. Supplementary static web sheet .expo/layout.png omits native icons and animations. Confirmed concentric wheels and moved corrections to a pinned footer.
 Next F verify full suite, release version 0.3.0 code 2 and build. No build running. Device, speakers and local-language review pending.
+
+## F preparation on 83d6573
+Restored previous-board Undo with regression test, database integration passed twice-saving a corrected Show champion, 15 targeted tests in .expo/f-targeted.log. All 20 PCM and 20 AAC files verified, see .expo/playlist-check.log. App config and ignored android/app/build.gradle updated to 0.3.0 code 2, existing test key untouched. Storage read and write permissions removed in config and native manifest. TypeScript exit 0. See .expo/lint-final.log and .expo/full-final.log for subsequent checks. No Gradle job started yet.
+
+## F1 on 83d6573 • Verify 0.3.0 candidate and stage ARM64 build
+TypeScript and lint passed. Full Jest 110 tests, 17 suites passed .expo/full-final.log. Expo Doctor 19 of 20. Existing Expo, Router and SQLite versions retained. New APK still pending.
+Next run incremental assembleRelease with the Phase 2 command, no clean or prebuild. Monitor .expo/release-v03.log and .expo/release-v03.err before taking action. Verify payload, version and certificate before copying.

@@ -265,7 +265,7 @@ export function step(s: Run, a: Action, now: number): Run {
           phase: 'playing',
           end: 0,
           turn: s.turn + Number(next),
-          card: s.deck[(s.turn + Number(next)) % s.deck.length] ?? '',
+          card: s.deck.length ? s.deck[(s.turn + Number(next)) % s.deck.length] : '',
           eliminated: [],
           roundsPlayed: next ? record({}) : s.roundsPlayed,
         },
@@ -283,15 +283,19 @@ export function step(s: Run, a: Action, now: number): Run {
   }
   if (k === 'gameshow' && t === 'undo' && !s.paused) {
     const last = s.awards.at(-1);
-    if (!last || last.turn !== s.turn || now < s.lock) return s;
+    if (!last || now < s.lock || (s.phase !== 'playing' && s.phase !== 'review')) return s;
+    const awards = s.awards.slice(0, -1);
     return change(
       {
         phase: 'playing',
         chosen: last.team,
-        awards: s.awards.slice(0, -1),
-        revealed: s.revealed.filter((v) => v !== last.answer),
+        awards,
+        card: last.card,
+        turn: last.turn,
+        deck: last.turn === s.turn ? s.deck : [last.card, ...s.deck],
+        revealed: awards.filter((x) => x.turn === last.turn).map((x) => x.answer),
         scores: points(last.team, -last.points),
-        roundsPlayed: s.roundsPlayed.filter((r) => r.turn !== s.turn),
+        roundsPlayed: s.roundsPlayed.filter((r) => r.turn < last.turn),
         lock: now + 250,
       },
       'ui.confirm',

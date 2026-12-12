@@ -146,3 +146,18 @@ it('keeps the expected content inventory and ids', () => {
   expect(new Set(all.map((c) => c.id)).size).toBe(all.length);
   expect(local('Tao/People/Tawo').ceb).toBe('Tawo');
 });
+
+it('returns to the previous board to reverse its last award', () => {
+  const { start, act } = run({ kind: 'gameshow', target: 200 });
+  const first = current(start())!;
+  act('select', 1);
+  first.answers.forEach((_, i) => act('hit', i));
+  act('next');
+  start();
+  const undone = act('undo');
+  expect(undone.card).toBe(first.id);
+  expect(undone.turn).toBe(0);
+  expect(undone.revealed).toHaveLength(first.answers.length - 1);
+  expect(undone.roundsPlayed).toHaveLength(0);
+  expect(undone.scores[1]).toBe(100 - first.points.at(-1)!);
+});

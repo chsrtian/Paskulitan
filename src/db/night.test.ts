@@ -90,3 +90,49 @@ it('opens v2 sessions without disclosing archived gift pairs or losing Bingo tot
       ?.state_json,
   ).toContain('"pairs":[1,0]');
 });
+
+it('commits the Game Show champion once after a concealed pause and correction', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+  const host = nightRepository(db),
+    sessions = createSessionStore(db);
+  let state = begin({ ...options('gameshow'), party: 'home', team: true, ids: ['team0', 'team1'] }, 101);
+  let time = 0;
+  function act(type: import('@/games/night/logic').Action['type'], i?: number) {
+    time += 3100;
+    state = step(state, { type, i }, time);
+  }
+  const save = () =>
+    sessions.save({
+      id: 'match',
+      gameId: 'gameshow',
+      state,
+      seq: state.revision,
+      createdAt: 1,
+      updatedAt: time,
+      schemaVersion: 2,
+    });
+  act('start');
+  act('time');
+  act('select', 1);
+  act('hit', 0);
+  act('pause');
+  await save();
+  const restored = await sessions.loadLatest('gameshow', 2, (x): x is typeof state => !!x);
+  state = restored!.state;
+  expect(state.awards[0].contestant).toBe('team1');
+  act('resume');
+  act('undo');
+  act('select', 0);
+  for (let i = 0; i < 8; i++) act('hit', i);
+  expect(state.phase).toBe('review');
+  await save();
+  expect(table(await host.history('home'), true)).toEqual([]);
+  act('next');
+  await save();
+  await save();
+  const rows = await host.history('home');
+  expect(rows).toHaveLength(1);
+  expect(rows[0].scores).toEqual([100, 0]);
+  expect(table(rows, true)[0]).toEqual({ name: 'Parol', points: 3 });
+});

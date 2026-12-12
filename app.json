@@ -2,7 +2,7 @@
   "expo": {
     "name": "Paskulitan",
     "slug": "paskulitan",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "paskulitan",
@@ -10,12 +10,15 @@
     "backgroundColor": "#14213D",
     "android": {
       "package": "com.paskulitan.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#14213D",
         "foregroundImage": "./assets/images/adaptive-foreground.png"
       },
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "predictiveBackGestureEnabled": false
     },
