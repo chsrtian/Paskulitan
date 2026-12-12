@@ -1,0 +1,5 @@
+# Paskulitan v0.4 • recovery
+Use git log -1 --oneline -- PHASE_2_2_PROGRESS.md for the latest checkpoint. Local screenshots, logs and test tools in ignored .expo. Never erase or uninstall the release.
+
+## A · 7e2a103 baseline
+Authorized Vivo V2556 Android 16 API 36 arm64, 720×1600 at 300 dpi. Installed com.paskulitan.app 0.3.0 code 2. Existing releases/Paskulitan-v0.3.apk SHA256 A0C6A27501491DBABFB61C3BB13478F1E671C428BD6DD8A3AE49043EF500DB92. Debug signing. 43 GB PC free. On device, Bayong UI Automator after entering Christian, Parol, Capiz and Play showed the names intact, empty gifts and “Check player count, names and selections.” parseNames handles separators. Required gifts = rounds + 2. Henyo has a saved session (henyo03.png). Do not overwrite it. Baseline playback timing unmeasured. Device media volume already 15/15. .expo/cues.log shows weak clock and low-mid urgent. Playlist source has one familiar melody. No build running. Next B then isolated QA application ID for on-phone validation before release.
