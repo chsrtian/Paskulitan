@@ -1,5 +1,6 @@
 import type { SqlDatabase } from './types';
 
+export const partyScope = "COALESCE((SELECT json_extract(value,'$[0].id') FROM kv WHERE key='host.v1' AND json_valid(value)),'home')";
 export async function kvGet(db: SqlDatabase, key: string): Promise<string | null> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM kv WHERE key = ?', [key]);
   return row?.value ?? null;

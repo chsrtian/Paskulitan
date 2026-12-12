@@ -1,4 +1,7 @@
 /* global jest */
+jest.mock('expo-screen-capture',()=>({usePreventScreenCapture:jest.fn()}))
+jest.mock('expo-keep-awake',()=>({useKeepAwake:jest.fn()}))
+jest.mock('expo-speech',()=>({stop:async()=>{},getAvailableVoicesAsync:async()=>[],speak:jest.fn()}))
 // Native-module stand-ins for UI tests. Logic and persistence tests do not depend on these.
 
 // expo-sqlite → a real in-memory SQLite (Node's built-in engine), so screens run real migrations and SQL.

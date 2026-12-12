@@ -13,7 +13,7 @@ import { DATABASE_NAME, initDatabase } from '@/db/open';
 import { fil } from '@/i18n/fil';
 import { en } from '@/i18n/en';
 import { BrandSplash } from '@/screens/brand-splash';
-import { configureAudio, preloadSounds, stopAllSounds } from '@/services/audio';
+import { configureAudio, preloadSounds, audioActive, releaseSounds } from '@/services/audio';
 import { SettingsProvider, useSettings } from '@/settings/settings-context';
 import { colors, fonts, palette, space } from '@/theme';
 
@@ -27,9 +27,9 @@ export default function RootLayout() {
     void configureAudio();
     preloadSounds(['tick', 'pop', 'fanfare']);
     const sub = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') stopAllSounds();
+      audioActive(state==='active');
     });
-    return () => sub.remove();
+    return () => {sub.remove();releaseSounds()};
   }, []);
 
   return (

@@ -7,9 +7,9 @@ describe('catalog', () => {
     );
   });
 
-  it('only Raffle is playable in Phase 1; only playable/foundation entries have a route', () => {
-    expect(catalog.filter((g) => g.status === 'playable').map((g) => g.id)).toEqual(['raffle']);
-    for (const g of catalog) expect(Boolean(g.route)).toBe(g.status !== 'preview');
+  it('all ten games are playable via detail or standalone routes', () => {
+    expect(catalog.filter((g) => g.status === 'playable')).toHaveLength(10);
+    for (const g of catalog) expect(findGame(g.id)).toBe(g);
   });
 
   it('every category has at least one game and filtering puts playable first', () => {

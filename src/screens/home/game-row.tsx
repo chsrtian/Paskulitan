@@ -24,7 +24,7 @@ export function GameRow({ game }: { game: CatalogEntry }) {
       accessibilityRole="button"
       accessibilityLabel={`${copy.name}. ${copy.tagline}. ${badge.label}`}
       accessibilityHint={d.home.rowHint}
-      onPress={() => router.push({ pathname: '/games/[id]', params: { id: game.id } })}
+      onPress={() => game.route ? router.push(game.route) : router.push({ pathname: '/games/[id]', params: { id: game.id } })}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <GameSign game={game} size={56} />

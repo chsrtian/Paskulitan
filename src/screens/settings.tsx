@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
 import { ToggleRow } from '@/components/toggle-row';
 import { Txt } from '@/components/txt';
@@ -12,7 +13,7 @@ import { useI18n, useSettings } from '@/settings/settings-context';
 import { colors, palette, radius, space, touch } from '@/theme';
 
 export function SettingsScreen() {
-  const { d, f } = useI18n();
+  const { d, f, lang } = useI18n();
   const { settings, update } = useSettings();
 
   return (
@@ -32,7 +33,11 @@ export function SettingsScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 onPress={() => update({ language: opt.id })}
-                style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && !selected && styles.pressed]}
+                style={({ pressed }) => [
+                  styles.option,
+                  selected && styles.optionOn,
+                  pressed && !selected && styles.pressed,
+                ]}
               >
                 <Txt variant="label" display style={{ color: selected ? palette.tinta : palette.capiz, flex: 1 }}>
                   {opt.label}
@@ -49,8 +54,35 @@ export function SettingsScreen() {
       </View>
 
       <View style={styles.group}>
-        <ToggleRow label={d.settings.sound} hint={d.settings.soundHint} value={settings.soundEnabled} onChange={(v) => update({ soundEnabled: v })} />
-        <ToggleRow label={d.settings.haptics} hint={d.settings.hapticsHint} value={settings.hapticsEnabled} onChange={(v) => update({ hapticsEnabled: v })} />
+        <ToggleRow
+          label={d.settings.sound}
+          hint={d.settings.soundHint}
+          value={settings.soundEnabled}
+          onChange={(v) => update({ soundEnabled: v })}
+        />
+        {(['musicVolume', 'fxVolume'] as const).map((key, i) => (
+          <View key={key}>
+            <Txt>
+              {{ fil: ['Musika', 'Mga tunog'], en: ['Music', 'Effects'], ceb: ['Musika', 'Mga tingog'] }[lang][i]}
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+              {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => (
+                <Chip
+                  key={v}
+                  label={v * 100 + '%'}
+                  selected={settings[key] === v}
+                  onPress={() => update({ [key]: v })}
+                />
+              ))}
+            </View>
+          </View>
+        ))}
+        <ToggleRow
+          label={d.settings.haptics}
+          hint={d.settings.hapticsHint}
+          value={settings.hapticsEnabled}
+          onChange={(v) => update({ hapticsEnabled: v })}
+        />
         <ToggleRow
           label={d.settings.reduceMotion}
           hint={d.settings.reduceMotionHint}
@@ -90,6 +122,12 @@ const styles = StyleSheet.create({
   },
   optionOn: { backgroundColor: palette.parol },
   pressed: { backgroundColor: colors.pressed },
-  about: { flexDirection: 'row', gap: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.hairline },
+  about: {
+    flexDirection: 'row',
+    gap: space.md,
+    paddingTop: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: palette.hairline,
+  },
   flex: { flex: 1, gap: space.xxs },
 });

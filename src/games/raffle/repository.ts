@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '@/db/kv';
+import { kvGet, kvSet, partyScope } from '@/db/kv';
 import type { SqlDatabase } from '@/db/types';
 import type { Draw, Entrant } from './logic';
 
@@ -28,10 +28,14 @@ const PRIZE_KEY = 'raffle.prize';
 const EXCLUDE_KEY = 'raffle.excludePreviousWinners';
 
 export function createRaffleRepository(db: SqlDatabase) {
+  const key = async (k: string) => {
+    const r = await db.getFirstAsync<{ id: string }>('SELECT ' + partyScope + ' AS id', []);
+    return r?.id === 'home' ? k : k + '.' + r?.id;
+  };
   return {
     async listEntrants(): Promise<Entrant[]> {
       const rows = await db.getAllAsync<EntrantRow>(
-        'SELECT id, name, created_at FROM raffle_entrants ORDER BY created_at, rowid',
+        'SELECT id, name, created_at FROM raffle_entrants WHERE party_id=' + partyScope + ' ORDER BY created_at, rowid',
         [],
       );
       return rows.map(toEntrant);
@@ -41,11 +45,10 @@ export function createRaffleRepository(db: SqlDatabase) {
       if (entrants.length === 0) return;
       await db.withTransactionAsync(async () => {
         for (const e of entrants) {
-          await db.runAsync('INSERT INTO raffle_entrants (id, name, created_at) VALUES (?, ?, ?)', [
-            e.id,
-            e.name,
-            e.createdAt,
-          ]);
+          await db.runAsync(
+            'INSERT INTO raffle_entrants (id, name, created_at,party_id) VALUES (?, ?, ?,' + partyScope + ')',
+            [e.id, e.name, e.createdAt],
+          );
         }
       });
     },
@@ -60,22 +63,31 @@ export function createRaffleRepository(db: SqlDatabase) {
     },
 
     async listDraws(): Promise<Draw[]> {
-      const rows = await db.getAllAsync<DrawRow>('SELECT * FROM raffle_draws ORDER BY drawn_at DESC, rowid DESC', []);
+      const rows = await db.getAllAsync<DrawRow>(
+        'SELECT * FROM raffle_draws WHERE party_id=' + partyScope + ' ORDER BY drawn_at DESC, rowid DESC',
+        [],
+      );
       return rows.map(toDraw);
     },
 
     async recordDraw(draw: Omit<Draw, 'clearedAt'>): Promise<void> {
       await db.runAsync(
-        `INSERT INTO raffle_draws (id, entrant_id, entrant_name, prize, seed, drawn_at, cleared_at)
-         VALUES (?, ?, ?, ?, ?, ?, NULL)`,
+        `INSERT INTO raffle_draws (id, entrant_id, entrant_name, prize, seed, drawn_at, cleared_at,party_id)
+         VALUES (?, ?, ?, ?, ?, ?, NULL,${partyScope})`,
         [draw.id, draw.entrantId, draw.entrantName, draw.prize, draw.seed, draw.drawnAt],
       );
     },
 
     /** Starts a new round. Returns the ids it cleared so the action can be undone. */
     async clearWinners(now: number): Promise<string[]> {
-      const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM raffle_draws WHERE cleared_at IS NULL', []);
-      await db.runAsync('UPDATE raffle_draws SET cleared_at = ? WHERE cleared_at IS NULL', [now]);
+      const rows = await db.getAllAsync<{ id: string }>(
+        'SELECT id FROM raffle_draws WHERE party_id=' + partyScope + ' AND cleared_at IS NULL',
+        [],
+      );
+      await db.runAsync(
+        'UPDATE raffle_draws SET cleared_at = ? WHERE party_id=' + partyScope + ' AND cleared_at IS NULL',
+        [now],
+      );
       return rows.map((r) => r.id);
     },
 
@@ -86,19 +98,19 @@ export function createRaffleRepository(db: SqlDatabase) {
     },
 
     async getPrize(): Promise<string> {
-      return (await kvGet(db, PRIZE_KEY)) ?? '';
+      return (await kvGet(db, await key(PRIZE_KEY))) ?? '';
     },
 
     async setPrize(prize: string): Promise<void> {
-      await kvSet(db, PRIZE_KEY, prize);
+      await kvSet(db, await key(PRIZE_KEY), prize);
     },
 
     async getExcludePreviousWinners(): Promise<boolean> {
-      return (await kvGet(db, EXCLUDE_KEY)) !== 'false';
+      return (await kvGet(db, await key(EXCLUDE_KEY))) !== 'false';
     },
 
     async setExcludePreviousWinners(value: boolean): Promise<void> {
-      await kvSet(db, EXCLUDE_KEY, String(value));
+      await kvSet(db, await key(EXCLUDE_KEY), String(value));
     },
   };
 }

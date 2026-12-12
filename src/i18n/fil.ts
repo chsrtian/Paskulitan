@@ -82,8 +82,8 @@ export const fil = {
     },
     gameshow: {
       name: 'Pinoy Game Show',
-      tagline: 'Survey says… tama ka ba?',
-      about: 'Dalawang team ang manghuhula ng pinakasikat na sagot sa mga tanong na survey. Pataasan ng puntos!',
+      tagline: 'May sagot ka ba?',
+      about: 'Hulaan ang mga sagot sa pisara. Gawa ng laro ang puntos.',
       steps: [
         'Hatiin ang lahat sa dalawang team.',
         'Basahin ang tanong at hulaan ang mga nangungunang sagot.',

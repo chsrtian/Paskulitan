@@ -1,5 +1,7 @@
 # Asset attribution
 
+Phase 2 • All additional WAVs (touch, start, ready, urgent, right, miss, pass, score, strike, freeze, envelope, ball, end, show, podium and instrumental loops kanto, plaza, focus) are original project-owned synthesis by Paskulitan in scripts/night-audio.mjs. No samples or recordings. Mono 16 kHz, peak 23400 of 32767. Loops exceed 300 KB for offline musical continuity. Optional TTS uses device voices only.
+
 Every asset shipped in Paskulitan must be self-made, CC0/public domain, or under an open license, and listed here.
 
 | File | Source | License |

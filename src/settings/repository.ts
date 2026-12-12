@@ -4,6 +4,8 @@ import { DEFAULT_LANGUAGE, isLanguage, type Language } from '@/i18n';
 
 export interface Settings {
   language: Language;
+  musicVolume: number;
+  fxVolume: number;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   /** On top of the phone's own reduce-motion setting, which is always respected. */
@@ -12,6 +14,8 @@ export interface Settings {
 
 export const defaultSettings: Settings = {
   language: DEFAULT_LANGUAGE,
+  musicVolume: 0.6,
+  fxVolume: 0.8,
   soundEnabled: true,
   hapticsEnabled: true,
   reduceMotion: false,
@@ -24,6 +28,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
   return {
+    musicVolume: typeof r.musicVolume === 'number' && r.musicVolume >= 0 && r.musicVolume <= 1 ? r.musicVolume : 0.6,
+    fxVolume: typeof r.fxVolume === 'number' && r.fxVolume >= 0 && r.fxVolume <= 1 ? r.fxVolume : 0.8,
     language: isLanguage(r.language) ? r.language : defaultSettings.language,
     soundEnabled: bool(r.soundEnabled, defaultSettings.soundEnabled),
     hapticsEnabled: bool(r.hapticsEnabled, defaultSettings.hapticsEnabled),

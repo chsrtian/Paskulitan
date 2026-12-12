@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { Night } from './night';
 import { findGame } from '@/catalog/games';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
@@ -22,6 +23,7 @@ export function GameDetail({ id }: { id: string }) {
       </Screen>
     );
   }
+  if(game.id!=='party'&&game.id!=='raffle')return <Night key={game.id} kind={game.id}/>;
   const copy = d.games[game.id];
   const players = game.maxPlayers
     ? f(d.common.playersRange, { min: game.minPlayers, max: game.maxPlayers })

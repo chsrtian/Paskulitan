@@ -1,3 +1,4 @@
+import { partyScope } from '@/db/kv';
 import type { SqlDatabase } from '@/db/types';
 
 export interface PartyMember {
@@ -11,18 +12,20 @@ type Row = { id: string; name: string; created_at: number };
 export function createPartyRepository(db: SqlDatabase) {
   return {
     async list(): Promise<PartyMember[]> {
-      const rows = await db.getAllAsync<Row>('SELECT id, name, created_at FROM party_members ORDER BY created_at, rowid', []);
+      const rows = await db.getAllAsync<Row>(
+        'SELECT id, name, created_at FROM party_members WHERE party_id=' + partyScope + ' ORDER BY created_at, rowid',
+        [],
+      );
       return rows.map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at }));
     },
     async add(members: readonly PartyMember[]): Promise<void> {
       if (members.length === 0) return;
       await db.withTransactionAsync(async () => {
         for (const m of members) {
-          await db.runAsync('INSERT INTO party_members (id, name, created_at) VALUES (?, ?, ?)', [
-            m.id,
-            m.name,
-            m.createdAt,
-          ]);
+          await db.runAsync(
+            'INSERT INTO party_members (id, name, created_at,party_id) VALUES (?, ?, ?,' + partyScope + ')',
+            [m.id, m.name, m.createdAt],
+          );
         }
       });
     },

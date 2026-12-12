@@ -83,8 +83,8 @@ export const ceb: Dictionary = {
     },
     gameshow: {
       name: 'Pinoy Game Show',
-      tagline: 'Survey says… sakto ka ba?',
-      about: 'Duha ka team ang motag-an sa pinakasikat nga tubag sa mga pangutana sa survey. Padaghanay og puntos!',
+      tagline: 'Naa kay tubag?',
+      about: 'Tag-ana ang mga tubag. Hinimo ang puntos.',
       steps: [
         'Bahina ang tanan sa duha ka team.',
         'Basaha ang pangutana ug tag-ana ang mga nag-unang tubag.',

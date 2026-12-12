@@ -82,8 +82,8 @@ export const en: Dictionary = {
     },
     gameshow: {
       name: 'Pinoy Game Show',
-      tagline: 'Survey says… are you right?',
-      about: 'Two teams guess the most popular answers to survey questions. Highest score wins!',
+      tagline: 'Can you clear the board?',
+      about: 'Guess the prepared answers and steal the points.',
       steps: [
         'Split everyone into two teams.',
         'Read the question and guess the top answers.',

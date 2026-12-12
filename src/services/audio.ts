@@ -5,6 +5,21 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
 const sources = {
+  touch: require('../../assets/sounds/touch.wav'),
+  start: require('../../assets/sounds/start.wav'),
+  ready: require('../../assets/sounds/ready.wav'),
+  urgent: require('../../assets/sounds/urgent.wav'),
+  right: require('../../assets/sounds/right.wav'),
+  miss: require('../../assets/sounds/miss.wav'),
+  pass: require('../../assets/sounds/pass.wav'),
+  score: require('../../assets/sounds/score.wav'),
+  strike: require('../../assets/sounds/strike.wav'),
+  freeze: require('../../assets/sounds/freeze.wav'),
+  envelope: require('../../assets/sounds/envelope.wav'),
+  ball: require('../../assets/sounds/ball.wav'),
+  end: require('../../assets/sounds/end.wav'),
+  show: require('../../assets/sounds/show.wav'),
+  podium: require('../../assets/sounds/podium.wav'),
   tick: require('../../assets/sounds/tick.wav'),
   pop: require('../../assets/sounds/pop.wav'),
   fanfare: require('../../assets/sounds/fanfare.wav'),
@@ -14,6 +29,15 @@ export type SoundName = keyof typeof sources;
 
 const players = new Map<SoundName, AudioPlayer>();
 let enabled = true;
+let active = true;
+let volume = 0.8;
+export function setVolume(v: number) {
+  volume = v;
+}
+export function audioActive(v: boolean) {
+  active = v;
+  if (!v) stopAllSounds();
+}
 
 export async function configureAudio(): Promise<void> {
   try {
@@ -41,10 +65,11 @@ export function preloadSounds(names: readonly SoundName[]): void {
 }
 
 export function playSound(name: SoundName): void {
-  if (!enabled) return;
+  if (!enabled || !active || !volume) return;
   try {
     const p = playerFor(name);
-    void p.seekTo(0);
+    p.volume = volume;
+    void p.seekTo(0).catch(() => {});
     p.play();
   } catch {
     // ignore: every sound has a visual equivalent
@@ -62,7 +87,11 @@ export function stopAllSounds(): void {
 }
 
 export function releaseSounds(): void {
-  players.forEach((p) => p.remove());
+  players.forEach((p) => {
+    try {
+      p.remove();
+    } catch {}
+  });
   players.clear();
 }
 

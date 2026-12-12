@@ -1,11 +1,9 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Host } from './night/host';
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { IconName } from '@/catalog/games';
-import { Badge } from '@/components/badge';
 import { EmptyState } from '@/components/empty-state';
 import { NameAdder, NameRow, RenameDialog } from '@/components/name-list-editor';
 import { ScoreDisplay } from '@/components/score-display';
@@ -17,7 +15,7 @@ import { parseNames, partitionNewNames } from '@/games/raffle/logic';
 import type { PartyMember } from '@/party/repository';
 import { playSound } from '@/services/audio';
 import { useI18n } from '@/settings/settings-context';
-import { colors, palette, radius, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 export function PartyManager() {
   const { d, f } = useI18n();
@@ -54,7 +52,8 @@ export function PartyManager() {
     await party.add(added.map((name, i) => ({ id: newId('m'), name, createdAt: now + i })));
     await reload();
     if (added.length) playSound('pop');
-    if (duplicates.length) toast({ message: f(d.raffle.duplicates, { names: duplicates.join(', ') }), tone: 'warning' });
+    if (duplicates.length)
+      toast({ message: f(d.raffle.duplicates, { names: duplicates.join(', ') }), tone: 'warning' });
   };
 
   const remove = async (m: PartyMember) => {
@@ -72,6 +71,7 @@ export function PartyManager() {
 
   const header = (
     <View style={styles.header}>
+      <Host members={members} reload={reload} />
       <View style={styles.stats}>
         <ScoreDisplay label={d.party.guestCount} value={members.length} size="lg" />
       </View>
@@ -79,32 +79,6 @@ export function PartyManager() {
         {d.party.guests}
       </Txt>
       <NameAdder label={d.party.addLabel} placeholder={d.party.addPlaceholder} onAdd={add} />
-    </View>
-  );
-
-  const coming: { icon: IconName; label: string }[] = [
-    { icon: 'account-switch-outline', label: d.party.comingTeams },
-    { icon: 'trophy-outline', label: d.party.comingScores },
-    { icon: 'gift-outline', label: d.party.comingPrizes },
-  ];
-
-  const footer = (
-    <View style={styles.coming}>
-      <Badge kind="soon" label={d.common.comingSoon} />
-      <Txt variant="label" display>
-        {d.party.comingTitle}
-      </Txt>
-      {coming.map((c) => (
-        <View key={c.label} style={styles.comingRow}>
-          <MaterialCommunityIcons name={c.icon} size={24} color={palette.capizMuted} />
-          <Txt variant="body" tone="muted">
-            {c.label}
-          </Txt>
-        </View>
-      ))}
-      <Txt variant="caption" tone="muted">
-        {d.party.comingBody}
-      </Txt>
     </View>
   );
 
@@ -117,7 +91,6 @@ export function PartyManager() {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         ListEmptyComponent={ready ? <EmptyState title={d.party.emptyTitle} body={d.party.emptyBody} /> : undefined}
-        ListFooterComponent={footer}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + space.xl }]}
         renderItem={({ item, index }) => (
           <NameRow
@@ -126,7 +99,12 @@ export function PartyManager() {
             editLabel={f(d.raffle.editA11y, { name: item.name })}
             removeLabel={f(d.raffle.removeA11y, { name: item.name })}
             onEdit={() => setEditing(item)}
-            onRemove={() => void remove(item)}
+            onRemove={() =>
+              Alert.alert(d.common.remove, item.name, [
+                { text: d.common.cancel },
+                { text: d.common.remove, onPress: () => void remove(item) },
+              ])
+            }
           />
         )}
       />
@@ -153,14 +131,4 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: space.md },
   header: { gap: space.lg, paddingTop: space.md, paddingBottom: space.sm },
   stats: { flexDirection: 'row' },
-  coming: {
-    marginTop: space.xl,
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: palette.parolEdge,
-  },
-  comingRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

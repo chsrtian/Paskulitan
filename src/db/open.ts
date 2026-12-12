@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { createRaffleRepository } from '@/games/raffle/repository';
+import { nightRepository } from '@/party/night';
 import { createPartyRepository } from '@/party/repository';
 import { createSettingsRepository } from '@/settings/repository';
 import { migrate } from './migrations';
@@ -24,7 +25,7 @@ export function useRepositories() {
     const db = sqlite as unknown as SqlDatabase;
     return {
       raffle: createRaffleRepository(db),
-      party: createPartyRepository(db),
+      party: createPartyRepository(db), night: nightRepository(db),
       settings: createSettingsRepository(db),
       sessions: createSessionStore(db),
     };

@@ -38,16 +38,16 @@ export const signTones = {
 } as const;
 
 export const catalog: readonly CatalogEntry[] = [
-  { id: 'henyo', category: 'guessing', status: 'preview', icon: 'head-lightbulb-outline', tone: 'parol', minPlayers: 2, maxPlayers: null },
+  { id: 'henyo', category: 'guessing', status: 'playable', icon: 'head-lightbulb-outline', tone: 'parol', minPlayers: 2, maxPlayers: null },
   { id: 'raffle', category: 'luck', status: 'playable', icon: 'ferris-wheel', tone: 'sili', minPlayers: 2, maxPlayers: null, route: '/raffle' },
-  { id: 'monito', category: 'luck', status: 'preview', icon: 'gift-outline', tone: 'dahon', minPlayers: 3, maxPlayers: null },
-  { id: 'gameshow', category: 'quiz', status: 'preview', icon: 'podium', tone: 'capiz', minPlayers: 4, maxPlayers: null },
-  { id: 'stopdance', category: 'active', status: 'preview', icon: 'music-note-off', tone: 'sili', minPlayers: 3, maxPlayers: null },
-  { id: 'bringme', category: 'active', status: 'preview', icon: 'basket-outline', tone: 'parol', minPlayers: 4, maxPlayers: null },
-  { id: 'bingo', category: 'luck', status: 'preview', icon: 'grid', tone: 'dahon', minPlayers: 2, maxPlayers: null },
-  { id: 'trivia', category: 'quiz', status: 'preview', icon: 'lightbulb-on-outline', tone: 'capiz', minPlayers: 1, maxPlayers: null },
-  { id: 'charades', category: 'guessing', status: 'preview', icon: 'drama-masks', tone: 'sili', minPlayers: 4, maxPlayers: null },
-  { id: 'party', category: 'host', status: 'foundation', icon: 'account-group-outline', tone: 'capiz', minPlayers: 1, maxPlayers: null, route: '/party' },
+  { id: 'monito', category: 'luck', status: 'playable', icon: 'gift-outline', tone: 'dahon', minPlayers: 3, maxPlayers: null },
+  { id: 'gameshow', category: 'quiz', status: 'playable', icon: 'podium', tone: 'capiz', minPlayers: 4, maxPlayers: null },
+  { id: 'stopdance', category: 'active', status: 'playable', icon: 'music-note-off', tone: 'sili', minPlayers: 3, maxPlayers: null },
+  { id: 'bringme', category: 'active', status: 'playable', icon: 'basket-outline', tone: 'parol', minPlayers: 4, maxPlayers: null },
+  { id: 'bingo', category: 'luck', status: 'playable', icon: 'grid', tone: 'dahon', minPlayers: 2, maxPlayers: null },
+  { id: 'trivia', category: 'quiz', status: 'playable', icon: 'lightbulb-on-outline', tone: 'capiz', minPlayers: 1, maxPlayers: null },
+  { id: 'charades', category: 'guessing', status: 'playable', icon: 'drama-masks', tone: 'sili', minPlayers: 4, maxPlayers: null },
+  { id: 'party', category: 'host', status: 'playable', icon: 'account-group-outline', tone: 'capiz', minPlayers: 1, maxPlayers: null, route: '/party' },
 ];
 
 export const categories: readonly Category[] = ['guessing', 'luck', 'active', 'quiz', 'host'];
@@ -60,5 +60,5 @@ export function gamesIn(category: Category | 'all'): CatalogEntry[] {
   const list = category === 'all' ? catalog.slice() : catalog.filter((g) => g.category === category);
   // Playable first so the party can start fast; otherwise keep catalog order.
   const weight = (s: GameStatus) => (s === 'playable' ? 0 : s === 'foundation' ? 1 : 2);
-  return list.sort((a, b) => weight(a.status) - weight(b.status));
+  return list.sort((a, b) => weight(a.status) - weight(b.status) || Number(b.id==='raffle')-Number(a.id==='raffle'));
 }

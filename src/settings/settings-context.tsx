@@ -3,7 +3,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useRepositories } from '@/db/open';
 import { dictionaries, format, type Dictionary, type Language } from '@/i18n';
-import { setSoundEnabled } from '@/services/audio';
+import { setSoundEnabled,setVolume } from '@/services/audio';
 import { setHapticsEnabled } from '@/services/haptics';
 import { defaultSettings, type Settings } from './repository';
 
@@ -32,9 +32,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [repos]);
 
   useEffect(() => {
-    setSoundEnabled(settings.soundEnabled);
+    setSoundEnabled(settings.soundEnabled);setVolume(settings.fxVolume);
     setHapticsEnabled(settings.hapticsEnabled);
-  }, [settings.soundEnabled, settings.hapticsEnabled]);
+  }, [settings.soundEnabled, settings.hapticsEnabled,settings.fxVolume]);
 
   const update = useCallback(
     (patch: Partial<Settings>) => {

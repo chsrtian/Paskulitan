@@ -1,0 +1,235 @@
+import { useState } from 'react';
+import { Alert, View } from 'react-native';
+import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
+import { Screen } from '@/components/screen';
+import { Txt } from '@/components/txt';
+import { GameSign } from '@/components/game-sign';
+import { TextField } from '@/components/text-field';
+import { findGame } from '@/catalog/games';
+import type { Party } from '@/party/night';
+import type { PartyMember } from '@/party/repository';
+import { parseNames } from '@/games/raffle/logic';
+import { banks, categories, local } from '@/games/night/content';
+import { options, patterns, pool, type Config, type Kind } from '@/games/night/logic';
+import { useI18n } from '@/settings/settings-context';
+import { translate } from '@/i18n/night';
+import { freshSeed } from '@/engine/seed';
+import { createRng } from '@/engine/rng';
+
+export function PickRow({
+  title,
+  labels,
+  at,
+  on,
+}: {
+  title: string;
+  labels: readonly string[];
+  at: number;
+  on: (i: number) => void;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Txt bold tone="muted" variant="caption">
+        {title}
+      </Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {labels.map((label, i) => (
+          <Chip key={i} label={label} selected={i === at} onPress={() => on(i)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+export function Setup({
+  kind: k,
+  guests,
+  party,
+  start,
+  resume,
+  previous,
+}: {
+  kind: Kind;
+  guests: PartyMember[];
+  party?: Party;
+  start: (c: Config) => void;
+  resume?: () => void;
+  previous?: Config;
+}) {
+  const { lang, d } = useI18n(),
+    t = translate(lang);
+  const forced = k === 'gameshow' || k === 'charades',
+    personal = ['bingo', 'stopdance', 'monito'].includes(k);
+  const [c, set] = useState(() => ({ ...options(k), ...previous }));
+  const [mode, select] = useState(forced||(!personal&&party?.games.includes(k)&&Object.keys(party.groups).length>0) ? 1 : personal || k === 'bringme' ? 2 : 0);
+  const [names, write] = useState(() => guests.map((x) => x.name).join(', '));
+  const [teams, rename] = useState(party?.teams.join(', ') ?? 'Parol, Capiz');
+  const [advanced, show] = useState(false);
+  const [error, fail] = useState(false);
+  const patch = (p: Partial<Config>) => {
+    set({ ...c, ...p });
+    fail(false);
+  };
+  const nums = (
+    key: 'rounds' | 'seconds' | 'min' | 'max' | 'freeze' | 'auto' | 'multiplier',
+    label: string,
+    choices: number[],
+  ) => (
+    <PickRow
+      title={label}
+      labels={choices.map(String)}
+      at={choices.indexOf(c[key])}
+      on={(i) => patch({ [key]: choices[i] })}
+    />
+  );
+  const toggle = (key: 'music' | 'rapid' | 'voice' | 'moves', label: string) => (
+    <PickRow
+      title={label}
+      labels={key === 'rapid' ? [t('single'), t('rapid')] : ['OFF', 'ON']}
+      at={Number(c[key])}
+      on={(i) => patch({ [key]: !!i })}
+    />
+  );
+  const cats = k === 'bingo' ? [] : [...new Set(banks[k].map((x) => x.category))];
+  const themed = k === 'monito',
+    competitive = ['charades', 'henyo', 'trivia'].includes(k);
+  const go = () => {
+    let players = mode === 0 ? ['★'] : parseNames(mode === 1 ? teams : names);
+    if (!players.length && !themed) players = ['A', 'B'];
+    const ids = players.map((x) =>
+      mode === 1
+        ? party?.teams.indexOf(x) === -1
+          ? ''
+          : 'team' + party?.teams.indexOf(x)
+        : (guests.find((g) => g.name === x)?.id ?? ''),
+    );
+    const settings = {
+      ...c,
+      theme: themed && !c.theme.trim() ? banks.monito[createRng(freshSeed()).int(banks.monito.length)].id : c.theme,
+      names: players,
+      colors:mode===1&&party?party.colors:c.colors,
+      team: mode === 1,
+      ids: mode !== 0 && ids.every(Boolean) ? ids : [],
+      party: party?.id ?? 'home',
+    };
+    if (
+      ((mode === 1 || themed || k === 'stopdance') && players.length < 2) ||
+      (k === 'gameshow' && players.length !== 2) ||
+      (k !== 'bingo' && !pool(c).length) ||
+      c.min > c.max ||
+      players.length !== new Set(players.map((n) => n.toLowerCase())).size ||
+      (themed && !/^\d{1,6}$/.test(c.budget))
+    ) {
+      fail(true);
+      return;
+    }
+    const play = () => start(settings);
+    if (resume)
+      Alert.alert(t('reset'), t('replace'), [{ text: d.common.cancel }, { text: d.common.done, onPress: play }]);
+    else play();
+  };
+  const allow = ['henyo', 'trivia', 'bringme'].includes(k);
+  return (
+    <Screen
+      footer={
+        <>
+          {error && <Txt tone="danger">{t('invalid')}</Txt>}
+          {resume && <Button fullWidth label={t('resume')} onPress={resume} />}
+          <Button fullWidth size="lg" label={resume ? t('start') : d.detail.play} onPress={go} />
+        </>
+      }
+    >
+      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+        <GameSign game={findGame(k)!} size={76} />
+        <Txt style={{ flex: 1 }} variant="title" tone="accent">
+          {d.games[k].tagline}
+        </Txt>
+      </View>
+      <Txt>{t(k)}</Txt>
+      {allow && <PickRow title={t('choose')} labels={[t('quick'), t('teams'), t('people')]} at={mode} on={select} />}
+      {mode !== 0 && (
+        <TextField
+          label={(mode === 1 ? t('teams') : t('people')) + ' · ' + t('names')}
+          multiline
+          value={mode === 1 ? teams : names}
+          placeholder={themed ? 'Ana, Ben, Cora' : 'A, B'}
+          onChangeText={mode === 1 ? rename : write}
+        />
+      )}
+      {mode===1&&party&&party.teams.join(', ')===teams&&party.teams.map((name,i)=><Txt key={i} tone="muted" variant="caption">{name} · {guests.filter(x=>party.groups[x.id]===i).map(x=>x.name).join(', ')}</Txt>)}
+      {themed ? (
+        <>
+          <TextField
+            label={t('budget')}
+            value={c.budget}
+            keyboardType="number-pad"
+            onChangeText={(budget) => patch({ budget })}
+          />
+          <TextField label={t('gift')} value={c.theme} onChangeText={(theme) => patch({ theme })} />
+          <Button
+            variant="secondary"
+            label={t('random')}
+            onPress={() => patch({ theme: banks.monito[createRng(freshSeed()).int(banks.monito.length)].text[lang] })}
+          />
+        </>
+      ) : (
+        <>
+          {k === 'bingo' && (
+            <>
+              <PickRow
+                title={t('pattern')}
+                labels={patterns.map((p) => t(p))}
+                at={patterns.indexOf(c.pattern)}
+                on={(i) => patch({ pattern: patterns[i] })}
+              />
+              {nums('auto', t('auto'), [0, 5, 10, 15, 30])}
+              {toggle('voice', t('voice'))}
+            </>
+          )}
+          {k === 'henyo' && toggle('rapid', d.games.henyo.name)}
+          {k !== 'bingo' && nums('rounds', t('rounds') + (competitive ? ' · ' + t('amount') : ''), [1, 2, 3, 5, 10])}
+          {k === 'gameshow' && nums('multiplier', t('value'), [1, 2, 3])}
+          {k === 'stopdance' && (
+            <>
+              <PickRow title={t('track')} labels={['Kanto', 'Plaza']} at={c.track} on={(track) => patch({ track })} />
+              {nums('min', t('min'), [5, 8, 12, 20])}
+              {nums('max', t('max'), [10, 15, 20, 30, 45])}
+              {nums('freeze', t('freeze'), [5, 8, 15, 30])}
+              {toggle('moves', t('moves'))}
+            </>
+          )}
+          {(competitive || k === 'bringme') &&
+            nums('seconds', t('seconds'), k === 'trivia' ? [0, 10, 20, 30, 60] : [15, 30, 60, 90, 120])}
+          {k === 'trivia' && toggle('music', t('track'))}
+          {cats.length > 1 && (
+            <>
+              <Button
+                variant="secondary"
+                label={t('category') + ' · ' + pool(c).length}
+                onPress={() => show(!advanced)}
+              />
+              {advanced && (
+                <>
+                  <PickRow
+                    title={t('category')}
+                    labels={[t('mixed'), ...cats.map((x) => local(categories[x as keyof typeof categories])[lang])]}
+                    at={cats.indexOf(c.category) + 1}
+                    on={(i) => patch({ category: cats[i - 1] ?? '', level: 0 })}
+                  />
+                  {k !== 'gameshow' && (
+                    <PickRow
+                      title={t('level')}
+                      labels={[t('mixed'), t('easy'), t('mid'), t('hard')]}
+                      at={c.level}
+                      on={(level) => patch({ level })}
+                    />
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}

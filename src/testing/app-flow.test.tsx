@@ -16,21 +16,21 @@ async function openApp() {
 }
 
 describe('app flow', () => {
-  it('shows all ten modules in Filipino, with only Raffle playable', async () => {
+  it('shows all ten modules in Filipino, with gameplay access', async () => {
     await openApp();
     for (const name of ['Pinoy Henyo', 'Raffle Roulette', 'Monito Monita', 'Pinoy Game Show', 'Stop Dance', 'Bring Me', 'Christmas Bingo', 'Pinoy Trivia', 'Charades', 'Party Manager']) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
     }
-    expect(screen.getAllByText('PREVIEW')).toHaveLength(8);
-    expect(screen.getAllByText('LARO NA')).toHaveLength(1);
+    expect(screen.queryByText('PREVIEW')).toBeNull();
+    expect(screen.getAllByText('LARO NA')).toHaveLength(10);
   });
 
-  it('opens a preview game honestly, without a play button', async () => {
+  it('opens Henyo and conceals the first word until ready', async () => {
     const r = await openApp();
     await fireEvent.press(screen.getByLabelText(/^Pinoy Henyo\./));
     await waitFor(() => expect(r.getPathname()).toBe('/games/henyo'));
-    expect(screen.getByText('Hindi pa ito puwedeng laruin')).toBeTruthy();
-    expect(screen.queryByText('Laro na!')).toBeNull();
+    await fireEvent.press(await screen.findByText('Laro na!'));
+    expect(await screen.findByText('Handa na!')).toBeTruthy();
   });
 
   it('runs a full raffle: entrants persist, the reveal shows the recorded winner, history lists it', async () => {

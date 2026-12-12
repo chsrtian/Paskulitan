@@ -1,4 +1,5 @@
 import type { GameId, GameSession, GameState } from '@/engine/session';
+import { partyScope } from './kv';
 import type { SqlDatabase } from './types';
 
 type Row = {
@@ -20,10 +21,10 @@ export function createSessionStore(db: SqlDatabase) {
   return {
     async save<S extends GameState>(session: GameSession<S>): Promise<void> {
       await db.runAsync(
-        `INSERT INTO game_sessions (id, game_id, schema_version, seq, state_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO game_sessions (id, game_id, schema_version, seq, state_json, created_at, updated_at,party_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ${partyScope})
          ON CONFLICT(id) DO UPDATE SET schema_version = excluded.schema_version, seq = excluded.seq,
-           state_json = excluded.state_json, updated_at = excluded.updated_at`,
+           state_json = excluded.state_json, updated_at = excluded.updated_at WHERE excluded.seq >= game_sessions.seq`,
         [
           session.id,
           session.gameId,
@@ -42,7 +43,9 @@ export function createSessionStore(db: SqlDatabase) {
       isValid: (state: unknown) => state is S,
     ): Promise<GameSession<S> | null> {
       const row = await db.getFirstAsync<Row>(
-        'SELECT * FROM game_sessions WHERE game_id = ? ORDER BY updated_at DESC LIMIT 1',
+        'SELECT * FROM game_sessions WHERE party_id=' +
+          partyScope +
+          ' AND game_id = ? ORDER BY updated_at DESC LIMIT 1',
         [gameId],
       );
       if (!row) return null;

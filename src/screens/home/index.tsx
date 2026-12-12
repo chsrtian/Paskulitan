@@ -24,69 +24,90 @@ export function Home() {
   const compact = width < 380;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
-    <ScrollView>
-      {/* Hero: the street at night, flags overhead, a parol in the window. */}
-      <View style={styles.hero}>
-        <View style={styles.flags} pointerEvents="none">
-          <Banderitas width={width} height={60} sag={20} />
-        </View>
-        <View style={styles.topActions}>
-          <IconButton icon="account-group" accessibilityLabel={d.home.openParty} onPress={() => router.push('/party')} filled />
-          <IconButton icon="cog" accessibilityLabel={d.home.openSettings} onPress={() => router.push('/settings')} filled />
-        </View>
-        <View style={styles.heroBody}>
-          <View style={styles.heroText}>
-            <Txt variant="label" display tone="accent">
-              {d.home.greeting}
-            </Txt>
-            <Txt variant={compact ? 'display' : 'hero'} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-              Paskulitan
-            </Txt>
-            <Txt variant="body" tone="muted">
-              {d.app.tagline}
-            </Txt>
+    <View
+      style={[
+        styles.root,
+        { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right },
+      ]}
+    >
+      <ScrollView>
+        {/* Hero: the street at night, flags overhead, a parol in the window. */}
+        <View style={styles.hero}>
+          <View style={styles.flags} pointerEvents="none">
+            <Banderitas width={width} height={60} sag={20} />
           </View>
-          <View style={styles.heroParol} pointerEvents="none">
-            <Parol size={compact ? 84 : 104} />
+          <View style={styles.topActions}>
+            <IconButton
+              icon="account-group"
+              accessibilityLabel={d.home.openParty}
+              onPress={() => router.push('/party')}
+              filled
+            />
+            <IconButton
+              icon="cog"
+              accessibilityLabel={d.home.openSettings}
+              onPress={() => router.push('/settings')}
+              filled
+            />
+          </View>
+          <View style={styles.heroBody}>
+            <View style={styles.heroText}>
+              <Txt variant="label" display tone="accent">
+                {d.home.greeting}
+              </Txt>
+              <Txt
+                variant={compact ? 'display' : 'hero'}
+                accessibilityRole="header"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                Paskulitan
+              </Txt>
+              <Txt variant="body" tone="muted">
+                {d.app.tagline}
+              </Txt>
+            </View>
+            <View style={styles.heroParol} pointerEvents="none">
+              <Parol size={compact ? 84 : 104} />
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.section}>
-        <FeaturedRaffle />
-      </View>
+        <View style={styles.section}>
+          <FeaturedRaffle />
+        </View>
 
-      <View style={styles.gamesHeader}>
-        <Txt variant="title" accessibilityRole="header">
-          {d.home.gamesTitle}
-        </Txt>
-      </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-        accessibilityRole="tablist"
-      >
-        <Chip label={d.categories.all} selected={category === 'all'} onPress={() => setCategory('all')} />
-        {categories.map((c) => (
-          <Chip key={c} label={d.categories[c]} selected={category === c} onPress={() => setCategory(c)} />
-        ))}
+        <View style={styles.gamesHeader}>
+          <Txt variant="title" accessibilityRole="header">
+            {d.home.gamesTitle}
+          </Txt>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+          accessibilityRole="tablist"
+        >
+          <Chip label={d.categories.all} selected={category === 'all'} onPress={() => setCategory('all')} />
+          {categories.map((c) => (
+            <Chip key={c} label={d.categories[c]} selected={category === c} onPress={() => setCategory(c)} />
+          ))}
+        </ScrollView>
+
+        <View style={styles.list}>
+          {games.map((g) => (
+            <GameRow key={g.id} game={g} />
+          ))}
+        </View>
+
+        <View style={styles.footer}>
+          <Kanto width={width} height={150} />
+          <Txt variant="caption" tone="muted" center style={styles.footerText}>
+            {d.home.footer}
+          </Txt>
+        </View>
       </ScrollView>
-
-      <View style={styles.list}>
-        {games.map((g) => (
-          <GameRow key={g.id} game={g} />
-        ))}
-      </View>
-
-      <View style={styles.footer}>
-        <Kanto width={width} height={150} />
-        <Txt variant="caption" tone="muted" center style={styles.footerText}>
-          {d.home.footer}
-        </Txt>
-      </View>
-    </ScrollView></View>
+    </View>
   );
 }
 

@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import type { IconName } from '@/catalog/games';
+import { playSound } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { colors, depth, fonts, palette, radius, space, touch } from '@/theme';
 import { Txt } from './txt';
@@ -39,7 +40,7 @@ export function Button({ label, variant = 'primary', size = 'md', icon, fullWidt
       disabled={disabled}
       hitSlop={4}
       onPressIn={(e) => {
-        if (variant === 'primary') haptics.tap();
+        if (variant === 'primary') haptics.tap(); else playSound('touch');
         onPressIn?.(e);
       }}
       style={[styles.root, { paddingBottom: edge }, fullWidth && styles.full]}
@@ -64,7 +65,7 @@ export function Button({ label, variant = 'primary', size = 'md', icon, fullWidt
               variant="label"
               display
               style={[styles.label, { color: look.ink, fontSize: size === 'lg' ? 24 : 20 }]}
-              numberOfLines={2}
+              
             >
               {label}
             </Txt>
