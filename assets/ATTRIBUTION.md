@@ -6,7 +6,7 @@ Every asset shipped in Paskulitan must be self-made, CC0/public domain, or under
 
 | File | Source | License |
 |---|---|---|
-| `images/icon.png`, `images/adaptive-foreground.png`, `images/splash-parol.png`, `images/favicon.png` | Self-made: drawn in code by `scripts/generate-assets.mjs` | Project-owned |
+| `images/mark.json`, `images/icon.png`, `images/adaptive-foreground.png`, `images/splash-parol.png`, `images/favicon.png` | Self-made: drawn in code by `scripts/generate-assets.mjs` | Project-owned |
 | `sounds/tick.wav`, `sounds/pop.wav`, `sounds/fanfare.wav` | Self-made: synthesized by `scripts/cues.py` | Project-owned |
 | In-app illustrations (`src/illustrations/*`) | Self-made SVG drawn in code | Project-owned |
 | Lilita One font (`@expo-google-fonts/lilita-one`) | Juan Montoreano, via Google Fonts | SIL Open Font License 1.1 |
@@ -39,3 +39,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The folded parol and paired paper tails are original Paskulitan artwork. The shared polygon master, launcher and splash are generated together. Settings → Licenses opens bundled notices in notices.json (Lilita One LICENSE_FONT, Expo, React Native, toqr, Expo Vector Icons and the Apache 2.0 text for Material Design Icons).

@@ -1,3 +1,4 @@
+import { MusicTransport } from '@/components/music-transport';
 import {TextField} from '@/components/text-field';
 import {useExclusiveMusic} from '@/services/ambience';
 import {playTrack,silence} from '@/services/transport';
@@ -70,21 +71,23 @@ export function Library(props:{ambient:true}|{ambient?:false;c:Config;patch:(p:P
   };
   return (
     <>
-      <Button
-        label={t('track') + ' · ' + resolveSong(tracks[c.track]).title + ' ▾'}
-        variant="secondary"
-        onPress={() => show(!open)}
+      <MusicTransport
+        title={resolveSong(tracks[c.track]).title}
+        expanded={open}
+        onChoose={() => show(!open)}
+        playing={!!preview && settings.soundEnabled}
+        disabled={!settings.soundEnabled}
+        onToggle={() => listen(preview ? '' : tracks[c.track])}
+        onStep={direction => {
+          listen('');
+          pick(tracks, (c.track + direction + tracks.length) % tracks.length);
+        }}
       />
-      <View style={{flexDirection:'row',alignItems:'center'}}>
-      <Button variant="ghost" accessibilityLabel={t('track')+' −1'} label="◀" onPress={()=>{listen('');pick(tracks,(c.track+tracks.length-1)%tracks.length)}}/>
-      <View style={{flex:1}}><Button fullWidth variant="ghost" disabled={!settings.soundEnabled} label={preview?'Ⅱ': '▶ '+t('preview')} onPress={()=>listen(preview?'':tracks[c.track])}/></View>
-      <Button variant="ghost" accessibilityLabel={t('track')+' +1'} label="▶" onPress={()=>{listen('');pick(tracks,(c.track+1)%tracks.length)}}/>
-      </View>
       {open && <>
        <TextField label={t('searchMusic')} value={query} onChangeText={search}/>
        <Button variant="ghost" label={t('randomTrack')} onPress={()=>{listen('');pick(tracks,(c.track+1+Math.floor(Math.random()*(tracks.length-1)))%tracks.length)}}/>
       </>}
-      <Button disabled={busy} label={t('importAudio')} variant="ghost" onPress={add} />
+      <Button fullWidth disabled={busy} label={t('importAudio')} variant="ghost" onPress={add} />
       {!!error && (
         <Txt accessibilityLiveRegion="polite" tone="danger">
           {error}

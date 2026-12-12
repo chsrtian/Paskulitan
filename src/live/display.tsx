@@ -1,5 +1,8 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Parol } from '@/illustrations/parol';
+import { palette as p, radius, space } from '@/theme';
 import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
-import {AppState,Linking,Modal,NativeModules,ScrollView,View} from 'react-native';
+import {AppState,Linking,Modal,NativeModules,ScrollView,StyleSheet,View} from 'react-native';
 import {useFocusEffect} from 'expo-router';
 import {toQR} from 'toqr';
 import Svg,{Path,Rect} from 'react-native-svg';
@@ -57,6 +60,7 @@ function QR({url}:{url:string}){
  return <Svg width={196} height={196} viewBox={`-4 -4 ${n+8} ${n+8}`}><Rect x={-4} y={-4} width={n+8} height={n+8} fill="white"/><Path d={d} fill="black"/></Svg>
 }
 export function Live({compact=false,reveal,shown,onVisibility}:{onVisibility?:(value:boolean)=>void;compact?:boolean;reveal?:()=>void;shown?:boolean}){
+ const insets=useSafeAreaInsets();
  const {lang,d}=useI18n(),t=translate(lang);
  const [open,setOpen]=useState(false),[help,hint]=useState(false);
  const {info,status,count}=useSyncExternalStore(subscribe,snapshot,snapshot);
@@ -66,21 +70,47 @@ export function Live({compact=false,reveal,shown,onVisibility}:{onVisibility?:(v
  return <>
  {compact?<IconButton icon={count?'television-play':'television'} color={count?'#56e3ac':'#ffca59'} filled accessibilityLabel={label} onPress={()=>show(true)}/>:<Button label={label} icon="television" variant="secondary" onPress={()=>show(true)}/>}
  <Modal visible={open} onRequestClose={()=>show(false)} transparent animationType="fade">
- <View style={{flex:1,backgroundColor:'#071222ed',paddingVertical:55,paddingHorizontal:18}}>
- <ScrollView style={{backgroundColor:'#172845',borderRadius:20}} contentContainerStyle={{padding:18,gap:12,alignItems:'center'}}>
- <Txt variant="title" tone="accent">Live Display</Txt>
- <Txt center bold>{t(status)}{count?' · '+count:''}</Txt>
- {info&&<><Txt center selectable bold>{info.url}</Txt><Txt variant="title">PIN {info.pin}</Txt>
- <QR url={info.url+'#'+info.secret}/>
- <Button fullWidth label={t('endLive')} onPress={stop}/>
- {reveal&&<Button variant="secondary" label={t(shown?'hideWord':'showWord')} onPress={()=>{reveal();show(false)}}/>}</>}
- <Txt center>{t('networkHelp')}</Txt>
- <Button fullWidth disabled={status==='starting'} label={t(info?'rotateKey':'startLive')} onPress={()=>void start(false)}/>
- {status==='wifi'&&<Button variant="ghost" label={t('usbOnly')} onPress={()=>void start(true)}/>}
- <Txt center tone="muted">{t('mirrorWarn')}</Txt>
- <Button variant="secondary" label={t('mirror')} onPress={()=>void Linking.sendIntent('android.settings.CAST_SETTINGS').catch(()=>hint(true))}/>
- {help&&<Txt>{t('mirrorHelp')}</Txt>}
- </ScrollView>
- <Button variant="ghost" label={d.common.done} onPress={()=>show(false)}/>
- </View></Modal></>
+   <View style={[styles.backdrop, {paddingTop: insets.top+space.xs, paddingBottom: insets.bottom+space.xs,
+     paddingLeft: insets.left+space.sm, paddingRight: insets.right+space.sm}]}>
+     <View style={styles.sheet}>
+       <ScrollView contentContainerStyle={styles.content}>
+         <View style={styles.heading}>
+           <Parol size={44}/>
+           <Txt variant="title" center>Live Display</Txt>
+         </View>
+         <Txt center tone={info?'accent':'muted'} accessibilityLiveRegion="polite">
+           {status==='off' ? t('liveIntro') : t(status)+(count?' · '+count:'')}
+         </Txt>
+         {info && <>
+           <Txt center selectable bold>{info.url}</Txt>
+           <Txt center variant="title" tone="accent">PIN {info.pin}</Txt>
+           <View style={styles.code}><QR url={info.url+'#'+info.secret}/></View>
+           {reveal && <Button fullWidth variant="secondary" label={t(shown?'hideWord':'showWord')} onPress={()=>{reveal();show(false)}}/>}
+           <Button fullWidth label={t('endLive')} onPress={stop}/>
+         </>}
+         <Button fullWidth icon="wifi" variant={info?'secondary':'primary'} disabled={status==='starting'}
+           label={t(info?'rotateKey':'startLive')} onPress={()=>void start(false)}/>
+         {status==='wifi' && <Button fullWidth variant="ghost" label={t('usbOnly')} onPress={()=>void start(true)}/>}
+         <Txt center variant="caption" tone="muted">{t('networkHelp')}</Txt>
+         <View style={styles.divider}/>
+         <Button fullWidth icon="cast" variant="secondary" label={t('mirror')}
+           onPress={()=>void Linking.sendIntent('android.settings.CAST_SETTINGS').catch(()=>hint(true))}/>
+         <Txt center variant="caption" tone="muted">{t('mirrorWarn')}</Txt>
+         {help && <Txt center>{t('mirrorHelp')}</Txt>}
+       </ScrollView>
+       <View style={styles.divider}/>
+       <Button fullWidth variant="ghost" label={d.common.done} onPress={()=>show(false)}/>
+     </View>
+   </View>
+ </Modal></>
 }
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: p.scrim },
+  sheet: { width: '100%', maxWidth: 448, maxHeight: '100%', flexShrink: 1, backgroundColor: p.gabi,
+    borderRadius: radius.lg, borderWidth: 1, borderColor: p.hairline, overflow: 'hidden' },
+  content: { padding: space.md, gap: space.sm },
+  heading: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: p.hairline },
+  code: { alignSelf: 'center' },
+});

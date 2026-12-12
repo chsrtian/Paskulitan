@@ -1,3 +1,8 @@
+import panes from '../../assets/images/mark.json';
+
+// Only static artwork from the bundle is interpolated into the receiver.
+const mark = '<svg aria-hidden="true" width="1.25em" height="1.25em" viewBox="0 0 200 200">' +
+  panes.map(p => '<polygon fill="' + p.fill + '" points="' + p.points + '"/>').join('') + '</svg>';
 // Offline, same-origin receiver. Game text is only assigned through textContent.
 export const receiver=String.raw`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Paskulitan Live</title>
@@ -7,7 +12,7 @@ body:before{content:"";position:fixed;inset:0 0 auto;height:2.5vmin;background:r
 main,#pair{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:100vh;padding:5vmin 6vw;gap:1.75vmin}
 [hidden]{display:none!important}#full{position:fixed;right:1vw;top:3vmin;background:none;color:#fff9;font:4vmin system-ui;padding:1vmin;z-index:3}
 header{display:flex;align-items:center;justify-content:space-between;width:100%;color:#ffcc58;letter-spacing:.04em;font-size:3vmin}
-header b{font-size:5.6vmin;color:white;font-variant-numeric:tabular-nums}
+svg{vertical-align:middle}header b{font-size:5.6vmin;color:white;font-variant-numeric:tabular-nums}
 h1,h2,p{margin:0;line-height:1.14;text-wrap:balance;overflow-wrap:anywhere}
 h1{color:#ffd262;font-size:7vmin}h2{font-size:5.2vmin}p{font-size:3.2vmin;color:#ffe7ab}
 .scores,.lines{display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;width:100%}
@@ -31,7 +36,7 @@ button,input{font:inherit;border:0;padding:1em;border-radius:.5em;text-align:cen
 @media(orientation:portrait){header,p,.score{font-size:4vmin}.line{width:96%;font-size:4.7vmin;padding:2vmin}.score{min-width:38%}main{gap:3vmin}.bayong .line{width:43%}canvas{width:75vmin;height:75vmin}}
 </style>
 <button id="full" aria-label="Full screen">⛶</button>
-<section id="pair"><h1>✦ Paskulitan</h1><div id="status">Live Display</div><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button id="join">▶ Live</button></section>
+<section id="pair"><h1>${mark} Paskulitan</h1><div id="status">Live Display</div><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button id="join">▶ Live</button></section>
 <main hidden></main>
 <script>
 (function(){
@@ -68,7 +73,7 @@ function timer(){
 function render(v){
  cancelAnimationFrame(frame);main.textContent='';pair.hidden=true;main.hidden=false;
  main.className=(v.kind||'')+' '+v.phase+(((v.lines||[]).length>6||(v.scores||[]).length>3)?' large':'');
- var top=add('header','');add('span','✦ PASKULITAN',top);add('span',(v.title||'LIVE')+(v.round?'   /   '+v.round:''),top);
+ var top=add('header','');var brand=add('span','PASKULITAN',top);brand.insertBefore(document.querySelector('#pair svg').cloneNode(true),brand.firstChild);add('span',(v.title||'LIVE')+(v.round?'   /   '+v.round:''),top);
  clock=add('b','',top);deadline=v.deadline;timer();
  if(!v.kind)add('h1','Maligayang Pasko!');
  if(v.winner)add('h1','★ '+v.winner);

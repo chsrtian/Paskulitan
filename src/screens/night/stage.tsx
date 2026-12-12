@@ -1,3 +1,5 @@
+import { Lights } from '@/illustrations/lights';
+import { MusicTransport } from '@/components/music-transport';
 import {project} from '@/live/project';
 import {Live,usePublicPage,useLiveSession} from '@/live/display';
 import { bundled, resolveSong } from '@/services/library';
@@ -50,8 +52,6 @@ const css = StyleSheet.create({
     borderColor: p.gabiDeep,
     justifyContent: 'center',
   },
-  bulb: { width: 9, height: 9, borderRadius: 5, backgroundColor: p.parol },
-  line: { flexDirection: 'row', justifyContent: 'space-evenly', paddingVertical: space.xs },
 });
 function Entrance({ children, delay = 0, zoom = true }: { children: ReactNode; delay?: number; zoom?: boolean }) {
   const reduced = useMotionReduced();
@@ -67,15 +67,6 @@ function Entrance({ children, delay = 0, zoom = true }: { children: ReactNode; d
     >
       {children}
     </Animated.View>
-  );
-}
-function Bulbs() {
-  return (
-    <View style={css.line}>
-      {Array.from({ length: 12 }, (_, i) => (
-        <View key={i} style={[css.bulb, { backgroundColor: [p.parol, p.capiz, p.siliLight][i % 3] }]} />
-      ))}
-    </View>
   );
 }
 function Pulse({ track }: { track: number }) {
@@ -366,14 +357,15 @@ export function Stage({ s, send, now, exit, reset, muted, modalVisible, festive 
       playing = s.phase === 'playing';
     const left = s.scores.filter(Boolean).length,
       won = !s.free && left === 1;
-    const controls = (
-      <Button
+    const controls = won ? (
+      <Button fullWidth size="lg" label={t('confirmWin')} onPress={() => send('finish')} />
+    ) : (
+      <MusicTransport
+        title={track.title}
+        playing={playing}
         disabled={trip && freeze && !s.eliminated.length}
-        fullWidth
-        size="lg"
-        variant={playing ? 'danger' : 'primary'}
-        label={won ? t('confirmWin') : playing ? 'Ⅱ  ' + t('stopSong') : '▶  ' + t('playSong')}
-        onPress={() => send(won ? 'finish' : playing ? 'freeze' : 'start')}
+        onToggle={() => send(playing ? 'freeze' : 'start')}
+        onStep={direction => send('track', (s.track + direction + songs.length) % songs.length)}
       />
     );
     return (
@@ -413,32 +405,9 @@ export function Stage({ s, send, now, exit, reset, muted, modalVisible, festive 
                     : t('dance')
                   : t('ready')}
           </Txt>
-          <Bulbs />
+          <Lights />
         </View>
         {height <= 430 && controls}
-        {!freeze ? (
-          <View style={css.row}>
-            <Button
-              accessibilityLabel={t('beforeTrack')}
-              variant="ghost"
-              label="◀"
-              onPress={() => send('track', (s.track + songs.length - 1) % songs.length)}
-            />
-            <Txt bold center style={{ flex: 1 }}>
-              {track.title}
-            </Txt>
-            <Button
-              accessibilityLabel={t('afterTrack')}
-              variant="ghost"
-              label="▶"
-              onPress={() => send('track', (s.track + 1) % songs.length)}
-            />
-          </View>
-        ) : (
-          <Txt center tone="muted" variant="caption">
-            {track.title}
-          </Txt>
-        )}
         {trip && (
           <Txt variant="title" center tone="accent">
             {t('chairs')} · {Math.max(0, left - 1)}
@@ -531,7 +500,7 @@ export function Stage({ s, send, now, exit, reset, muted, modalVisible, festive 
       {k === 'gameshow' && !final && !ready && !count && <Scores s={s} active={active} send={send} />}
       {gift ? (
         <>
-          <Bulbs />
+          <Lights />
           {final ? (
             <>
               <Txt variant="title" tone="accent" center>
@@ -576,7 +545,7 @@ export function Stage({ s, send, now, exit, reset, muted, modalVisible, festive 
         </View>
       ) : final ? (
         <>
-          <Bulbs />
+          <Lights />
           <Entrance>
             <View style={css.center}>
               <Parol size={90} />

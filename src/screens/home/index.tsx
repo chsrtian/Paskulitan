@@ -1,3 +1,5 @@
+import { Lights } from '@/illustrations/lights';
+import Constants from 'expo-constants';
 import {Live} from '@/live/display';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -38,6 +40,7 @@ export function Home() {
         <View style={styles.hero}>
           <View style={styles.flags} pointerEvents="none">
             <Banderitas width={width} height={60} sag={20} />
+            <Lights overhead />
           </View>
           <View style={styles.topActions}>
             <Live compact/>
@@ -110,7 +113,7 @@ export function Home() {
         <View style={styles.footer}>
           <Kanto width={width} height={150} />
           <Txt variant="caption" tone="muted" center style={styles.footerText}>
-            Developed by Christian Roble{'\n'}© 2026 Christian Roble. All rights reserved.
+            Christian Roble · v{Constants.expoConfig?.version}
           </Txt>
         </View>
       </ScrollView>

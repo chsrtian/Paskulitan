@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { Lights } from '@/illustrations/lights';
+import { lightModes } from '@/settings/repository';
+import notices from '../../assets/notices.json';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {Library} from './night/library';
 import { playSound } from '@/services/audio';
@@ -16,7 +20,8 @@ import { useI18n, useSettings } from '@/settings/settings-context';
 import { colors, palette, radius, space, touch } from '@/theme';
 
 export function SettingsScreen() {
-  const { d, f, lang } = useI18n();
+  const [legal, showLegal] = useState(false);
+  const { d, lang } = useI18n();
   const t=translate(lang);
   const { settings, update } = useSettings();
 
@@ -98,6 +103,16 @@ export function SettingsScreen() {
           value={settings.festive}
           onChange={(festive) => update({ festive })}
         />
+        {settings.festive && !settings.reduceMotion && (
+          <View style={styles.options}>
+            <Txt bold>{t('lightStyle')}</Txt>
+            <Lights />
+            <View style={styles.modes}>
+              {lightModes.map(mode => <Chip key={mode} label={t(mode === 'auto' ? 'lightAuto' : mode)}
+                selected={settings.lightMode === mode} onPress={() => update({ lightMode: mode })} />)}
+            </View>
+          </View>
+        )}
         <ToggleRow
           label={d.settings.reduceMotion}
           hint={d.settings.reduceMotionHint}
@@ -106,19 +121,27 @@ export function SettingsScreen() {
         />
       </View>
 
+      <View style={styles.options}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: legal }}
+          onPress={() => showLegal(!legal)} style={styles.legal}>
+          <Txt tone="muted">{t('notices')}</Txt>
+          <MaterialCommunityIcons name={legal ? 'chevron-up' : 'chevron-down'} size={24} color={palette.capizMuted} />
+        </Pressable>
+        {legal && <>
+          <Txt variant="caption">{t('credits')}</Txt>
+          {notices.map(({ title, text }) => (
+            <View key={title}>
+              <Txt bold>{title}</Txt>
+              <Txt selectable variant="caption" tone="muted">{text}</Txt>
+            </View>
+          ))}
+        </>}
+      </View>
       <View style={styles.about}>
-        <Parol size={56} />
+        <Parol size={54} />
         <View style={styles.flex}>
-          <Txt variant="label" display accessibilityRole="header">
-            {d.settings.about}
-          </Txt>
-          <Txt variant="body" tone="muted">
-            Paskulitan{'\n'}Developed by Christian Roble{'\n'}© 2026 Christian Roble. All rights reserved.
-          </Txt>
-          <Txt variant="caption" tone="muted">
-            {f(d.settings.version, { version: Constants.expoConfig?.version ?? '—' })}
-          </Txt>
-          <Txt variant="caption" tone="muted">Lilita One · Juan Montoreano · SIL OFL 1.1{'\n'}Material Design Icons · Pictogrammers · Apache 2.0{'\n'}Expo · React Native · toqr · MIT{'\n'}{t('credits')}</Txt>
+          <Txt bold>Christian Roble</Txt>
+          <Txt variant="caption" tone="muted">v{Constants.expoConfig?.version}</Txt>
         </View>
       </View>
     </Screen>
@@ -138,7 +161,10 @@ const styles = StyleSheet.create({
   },
   optionOn: { backgroundColor: palette.parol },
   pressed: { backgroundColor: colors.pressed },
+  modes: { flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' },
+  legal: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },
   about: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: space.md,
     paddingTop: space.md,

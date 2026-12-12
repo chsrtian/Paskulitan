@@ -2,6 +2,9 @@ import { kvGetJson, kvSetJson } from '@/db/kv';
 import type { SqlDatabase } from '@/db/types';
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '@/i18n';
 
+export const lightModes = ['auto', 'steady', 'parol', 'chase', 'twinkle'] as const;
+export type LightMode = (typeof lightModes)[number];
+
 export interface Settings {
   language: Language;
   backgroundTrack:string;
@@ -12,6 +15,7 @@ export interface Settings {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   /** On top of the phone's own reduce-motion setting, which is always respected. */
+  lightMode: LightMode;
   festive: boolean;
   reduceMotion: boolean;
 }
@@ -23,6 +27,7 @@ export const defaultSettings: Settings = {
   fxVolume: 0.8,
   soundEnabled: true,
   hapticsEnabled: true,
+  lightMode: 'auto',
   festive: true,
   reduceMotion: false,
 };
@@ -42,6 +47,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     language: isLanguage(r.language) ? r.language : defaultSettings.language,
     soundEnabled: bool(r.soundEnabled, defaultSettings.soundEnabled),
     hapticsEnabled: bool(r.hapticsEnabled, defaultSettings.hapticsEnabled),
+    lightMode: lightModes.find(mode => mode === r.lightMode) ?? defaultSettings.lightMode,
     festive: bool(r.festive, true),
     reduceMotion: bool(r.reduceMotion, defaultSettings.reduceMotion),
   };

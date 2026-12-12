@@ -1,5 +1,14 @@
 import type { Language } from './index';
 const copy = {
+ lightStyle:'Galaw ng mga ilaw/Light pattern/Lihok sa mga suga',
+ lightAuto:'Salitan/Cycle/Pulipuli',
+ steady:'Tuloy-tuloy/Steady/Padayon',
+ parol:'Parol/Parol/Parol',
+ chase:'Habulan/Chase/Gukdanay',
+ twinkle:'Kislap/Twinkle/Kidlap',
+ notices:'Mga lisensya/Licenses/Mga lisensya',
+ liveIntro:'Piliin kung paano manonood ang mga bisita./Choose how your guests will watch./Pilia kon unsaon pagtan-aw sa mga bisita.',
+
  starting:'Binubuksan…/Starting…/Gisugdan…',
  waiting:'Naghihintay ng manonood/Waiting for receiver/Naghulat sa tiglantaw',
  connected:'Nakakonekta/Connected/Konektado',

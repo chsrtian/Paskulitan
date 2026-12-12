@@ -13,7 +13,7 @@ jest.mock('@/settings/settings-context', () => ({
   useSettings:()=>({settings:jest.requireActual('@/settings/repository').defaultSettings,update:jest.fn()}),
   useMotionReduced: () => false,
 }));
-jest.mock('expo-router',()=>({useFocusEffect:jest.fn()}));
+jest.mock('expo-router',()=>({useFocusEffect:jest.fn(),useIsFocused:()=>true}));
 jest.setTimeout(30000);
 const kinds: Kind[] = ['henyo', 'charades', 'bringme', 'trivia', 'gameshow', 'bayong', 'stopdance', 'trip'];
 const send = jest.fn();
@@ -93,4 +93,17 @@ it('marks the Live Display window as internal until dismissed', async () => {
   expect(visibility).toHaveBeenLastCalledWith(true);
   await fireEvent.press(screen.getByText('Tapos na'));
   expect(visibility).toHaveBeenLastCalledWith(false);
+});
+
+it.each(['stopdance','trip'] as const)('groups track navigation and playback for %s', async (kind) => {
+  const t = translate('fil');
+  const dispatch = jest.fn();
+  const s = live(kind);
+  await render(<Stage {...props} s={s} send={dispatch} />);
+  await fireEvent.press(screen.getByLabelText(t('afterTrack')));
+  expect(dispatch).toHaveBeenCalledWith('track', 1);
+  await fireEvent.press(screen.getByLabelText(t('beforeTrack')));
+  expect(dispatch).toHaveBeenCalledWith('track', 19);
+  await fireEvent.press(screen.getByLabelText(t('stopSong')));
+  expect(dispatch).toHaveBeenCalledWith('freeze');
 });

@@ -7,3 +7,10 @@ it('keeps mute, import IDs and old saved playlist references',()=>{
  expect(resolveSong('f'.repeat(32)+'_test.mp3').title).toBe('test.mp3');
  expect(new Set(bundled).size).toBe(20);
 });
+it('defaults existing installs to the light sequence and ignores unknown styles', () => {
+  expect(sanitizeSettings({}).lightMode).toBe('auto');
+  expect(sanitizeSettings({ lightMode: 'fast' }).lightMode).toBe('auto');
+  for (const lightMode of ['steady', 'chase', 'parol', 'twinkle']) {
+    expect(sanitizeSettings({ lightMode }).lightMode).toBe(lightMode);
+  }
+});
