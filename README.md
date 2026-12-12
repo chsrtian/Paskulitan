@@ -16,6 +16,10 @@ Developed by **Christian Roble**
 ![Languages](https://img.shields.io/badge/languages-Filipino%20%C2%B7%20English%20%C2%B7%20Bisaya-B3261E?style=flat-square)
 ![Built with](https://img.shields.io/badge/built%20with-Expo%20%C2%B7%20React%20Native-14213D?style=flat-square&logo=expo&logoColor=white)
 
+<a href="https://drive.google.com/drive/folders/18E4-ng_LJNSxDiZNTbxokYrXIq_4R9FG?usp=sharing"><img src="https://img.shields.io/badge/Download-Paskulitan%20v0.4.1-F2B33D?style=for-the-badge&logo=googledrive&logoColor=white&labelColor=B3261E" alt="Download Paskulitan v0.4.1 from Google Drive" height="40" /></a>
+
+<sub>Free Android APK · opens the official Google Drive folder</sub>
+
 [Download](#download-the-apk) · [Install](#install-on-android) · [Games](#the-games) · [Live Display](#live-display) · [For developers](#for-developers)
 
 </div>
@@ -24,24 +28,29 @@ Developed by **Christian Roble**
 
 ## Download the APK
 
-<!--
-  ===================================================================
-  OWNER: GOOGLE DRIVE DOWNLOAD LINK GOES HERE
-  When the APK is uploaded, replace the single line below that starts
-  with "**APK download:**" with:
+<p align="center">
+  <a href="https://drive.google.com/drive/folders/18E4-ng_LJNSxDiZNTbxokYrXIq_4R9FG?usp=sharing"><img src="https://img.shields.io/badge/Download-Paskulitan%20v0.4.1-F2B33D?style=for-the-badge&logo=googledrive&logoColor=white&labelColor=B3261E" alt="Download Paskulitan v0.4.1 from Google Drive" height="44" /></a>
+</p>
 
-  **[⬇ Download Paskulitan-v0.4.1.apk (Google Drive)](PASTE_GOOGLE_DRIVE_LINK_HERE)**
+<p align="center">
+  The button opens the developer's <b>official Google Drive folder</b>. Download the file <code>Paskulitan-v0.4.1.apk</code> from there.<br />
+  No Google account is needed to download it.
+</p>
 
-  Then delete the "coming soon" sentence. Nothing else needs to change.
-  ===================================================================
--->
-**APK download:** the installation package will be shared through the developer's official Google Drive link. The link will be posted here soon.
+**Before you download**
+
+- Android **7.0 or newer**
+- An **ARM64** (64-bit) Android phone or tablet
+- About **51.6 MiB** to download
+- **No account or registration** needed
+- **No Expo Go** and **no computer** needed: download and install on the phone itself
+- Gameplay works **offline**, no internet needed during the party
 
 | | |
 |---|---|
 | **File** | `Paskulitan-v0.4.1.apk` |
 | **Version** | 0.4.1 (version code 4) |
-| **Size** | 54,103,480 bytes (about 51.6 MB) |
+| **Size** | 54,103,480 bytes (about 51.6 MiB) |
 | **Requires** | Android 7.0 or newer, 64-bit (ARM64) phone or tablet |
 | **SHA-256** | `a0b8dee1406b5b73f7da6789cc5f749e90c69b98eec99c08fbf5e52a6ce2f5c4` |
 | **Cost** | Free. No ads, no sign-up, no in-app purchases. |
@@ -147,7 +156,7 @@ The name is a play on *Pasko* (Christmas) and *kulitan* (playful teasing among f
 
 **Short version:**
 
-1. **Download** `Paskulitan-v0.4.1.apk` from the official Google Drive link [above](#download-the-apk).
+1. **Download** `Paskulitan-v0.4.1.apk` from the [official Google Drive folder](https://drive.google.com/drive/folders/18E4-ng_LJNSxDiZNTbxokYrXIq_4R9FG?usp=sharing).
 2. **Open** the file from your browser's downloads or your phone's **Files** / **File Manager** app.
 3. If Android asks, **allow installs from this source** for the app you used to open the file (only that app).
 4. Tap **Install**, then **Open**.

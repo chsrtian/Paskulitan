@@ -8,7 +8,7 @@ This guide is for everyone, including people who have never installed an app out
 
 - An Android phone or tablet running **Android 7.0 or newer** with a **64-bit (ARM64)** processor. Almost every Android phone sold in recent years qualifies, including entry-level models.
 - About **150 MB of free storage**: about 52 MB for the download, plus room for the installed app and its data.
-- The official Paskulitan download link from the developer, Christian Roble (see the [README](../README.md#download-the-apk)).
+- The official Paskulitan download folder on [Google Drive](https://drive.google.com/drive/folders/18E4-ng_LJNSxDiZNTbxokYrXIq_4R9FG?usp=sharing), shared by the developer, Christian Roble.
 
 **What you don't need:** Expo Go, a computer, a USB cable, a GitHub account or a Google Play account. Paskulitan is a regular Android app (an **APK** file) that you install directly on the phone.
 
@@ -18,13 +18,17 @@ This guide is for everyone, including people who have never installed an app out
 
 ## Step 1: Download Paskulitan
 
-1. On your phone, open the **official Google Drive link** from the [download section of the README](../README.md#download-the-apk).
-2. Google Drive shows the file `Paskulitan-v0.4.1.apk` (about 51.6 MB).
-3. Tap the **Download** button (the arrow pointing down, or **⋮ → Download**).
-4. Drive may say it can't scan the file for viruses because it is large. That is normal for big files. Tap **Download anyway** only if the link came from the developer's official source.
+**Official download folder:** [Paskulitan on Google Drive](https://drive.google.com/drive/folders/18E4-ng_LJNSxDiZNTbxokYrXIq_4R9FG?usp=sharing)
+
+1. On your phone, tap the link above (or the **Download Paskulitan v0.4.1** button in the [README](../README.md#download-the-apk)). It opens the developer's official Google Drive folder named **PASKULITAN**. No Google account or access request is needed.
+2. In the folder, find the file **`Paskulitan-v0.4.1.apk`** (about 51.6 MiB).
+3. Tap the **⋮** (three dots) next to the file and choose **Download**, or open the file and tap the **Download** arrow at the top.
+4. Google Drive may say it **can't scan this file for viruses** because it is large. That's normal for files of this size. Tap **Download anyway** only if you opened the official folder linked above.
 5. Wait for the download to finish. Wi-Fi is recommended because the file is about 52 MB.
 
-> **Only download Paskulitan from the developer's official link.** Don't install copies sent through chat groups or other websites. They could be modified.
+If Drive opens a preview instead, look for the **Download** icon (an arrow pointing down) at the top of the screen.
+
+> **Only download Paskulitan from the developer's official folder linked above.** Don't install copies sent through chat groups or other websites. They could be modified.
 
 ## Step 2: Find the downloaded APK
 
@@ -53,7 +57,7 @@ What to do:
 
 Grant this permission **only** to the app you used to open the Paskulitan file. You can turn it off again after installing: **Settings → Apps → Special app access → Install unknown apps** (the exact menu names differ by phone brand).
 
-> **Don't** turn off Google Play Protect or other security features. If Play Protect or your phone shows a security warning, stop. Make sure the file came from the official link and that its checksum matches (see [Checking the file](#optional-checking-the-file)). If you aren't sure, ask the developer before going further.
+> **Don't** turn off Google Play Protect or other security features. If Play Protect or your phone shows a security warning, stop. Make sure the file came from the official Google Drive folder and that its checksum matches (see [Checking the file](#optional-checking-the-file)). If you aren't sure, ask the developer before going further.
 
 ## Step 4: Install
 
@@ -97,7 +101,7 @@ Your saved data stays after an update. In testing, updating to v0.4.1 kept the e
 | **I can't find the APK** | Open your browser's **Downloads** list, or **Files → Downloads**. Search for "Paskulitan". If it's missing, the download may not have finished. Download it again on Wi-Fi. |
 | **There's no "Install unknown apps" option** | Look under **Settings → Apps → ⋮ / Special access → Install unknown apps**, or **Settings → Security / Privacy**. On some phones the option appears only after you tap the APK. Try opening the APK from a different app (Files by Google instead of the browser). |
 | **"App not installed"** | Usually an incomplete download, too little storage, or a signature conflict (see below). Delete the APK, free up space, download again and retry. |
-| **"There was a problem parsing the package"** | The file is incomplete or damaged. Download it again from the official link. Check that the file is about 51.6 MB. |
+| **"There was a problem parsing the package"** | The file is incomplete or damaged. Download it again from the official link. Check that the file is about 51.6 MiB (54,103,480 bytes). |
 | **Not enough storage** | Free at least 150 MB. Delete old videos or unused apps, or clear the cache of large apps. |
 | **"App isn't compatible with your phone"** | Paskulitan needs Android 7.0 or newer on a 64-bit (ARM64) device. Very old phones and 32-bit-only phones can't install it. Check **Settings → About phone → Android version**. |
 | **"Package conflicts with an existing package" / signature conflict** | The installed copy was signed with a different key (for example a test build from someone else). Keep your existing app if you need its data. To switch, uninstall the old copy (this deletes its saved data), then install the official APK. |
