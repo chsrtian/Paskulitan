@@ -6,9 +6,9 @@ const folder = fs.documentDirectory + 'party-music/';
 const local = /^[a-f0-9]{32}_[^/\\]+\.(mp3|m4a|wav|aac|ogg|flac)$/i;
 export const bundled = playlist.map((p) => p.title);
 export function resolveSong(id: string) {
-  const song = playlist.find((x) => x.title === id);
+  const song = playlist.find((x) => x.title === id || x.previous === id);
   if (song) return song;
-  if (local.test(id)) return { title: id.slice(33), source: { uri: folder + encodeURIComponent(id) }, bpm: 0 };
+  if (local.test(id)) return { title: id.slice(33), source: { uri: folder + encodeURIComponent(id) }, bpm: 0, seconds:0,mix:"" };
   throw Error('missing');
 }
 export async function listMusic() {

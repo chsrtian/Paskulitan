@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
-for path in [Path('releases/Paskulitan-v0.2.apk'), Path('android/app/build/outputs/apk/release/app-release.apk')]:
+for path in [Path('releases/Paskulitan-v0.3.apk'), Path('android/app/build/outputs/apk/release/app-release.apk')]:
     print(path.name, path.stat().st_size, sha256(path.read_bytes()).hexdigest())
     with ZipFile(path) as apk:
         assert apk.testzip() is None
@@ -16,17 +16,8 @@ for path in [Path('releases/Paskulitan-v0.2.apk'), Path('android/app/build/outpu
         if path.name == 'app-release.apk':
             expected = Counter(sha256(p.read_bytes()).digest() for p in Path('assets').rglob('*') if p.suffix in {'.wav','.m4a'})
             actual = Counter(sha256(apk.read(p)).digest() for p in apk.namelist() if p.endswith(('.wav','.m4a')))
-            assert sum(expected.values()) == 40 and not (expected - actual)
-            # Existing incremental build directory retained the two original project loops.
-            # Accept only these byte-identical v0.2 files, and only if unreferenced.
-            legacy = {
-                bytes.fromhex('cd5df30d7588b272c398207395ab589df289d8dcdba50f7609ac45b44127295c'): b'kanto',
-                bytes.fromhex('0864961468a73d62c5573c21b336e74a11973c5df095d8c8ab212ed7188ddf38'): b'plaza',
-            }
-            bundle = apk.read('assets/index.android.bundle')
-            for digest, count in (actual - expected).items():
-                assert count == 1 and digest in legacy and legacy[digest] not in bundle
-                print('Unused legacy WAV', legacy[digest].decode())
+            assert sum(expected.values())==41 and expected==actual
+            bundle=apk.read("assets/index.android.bundle")
             for label in [b'ExpoDocumentPicker', b'Pamasko o Bayong', b'Trip to Jerusalem', b'Medya Noche Finale']:
                 assert label in bundle
-            print('All 40 local audio files match. ARM64 and Hermes checked.')
+            print('All 41 local audio files match. ARM64 and Hermes checked.')

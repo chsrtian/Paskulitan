@@ -1,3 +1,4 @@
+import {useExclusiveMusic} from '@/services/ambience';
 import { router, Stack, usePreventRemove } from 'expo-router';
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -123,6 +124,7 @@ export function RaffleSpin() {
     toast({ message: d.history.newRoundDone, actionLabel: d.common.undo, onAction: () => void undo() });
   };
 
+  useExclusiveMusic(state.phase!=='idle');
   const canSpin = state.phase === 'idle' && store.eligible.length >= MIN_ENTRANTS;
   const result = state.phase === 'idle' ? null : state.result;
 

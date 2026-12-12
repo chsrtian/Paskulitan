@@ -1,5 +1,12 @@
 import type { Language } from './index';
 const copy = {
+ background:'Musika sa menu/Menu music/Musika sa menu',
+ gameMusic:'Musika sa laro/Game music/Musika sa duwa',
+ searchMusic:'Maghanap ng awit/Search music/Pangita og kanta',
+ localMusic:'Mula sa telepono/Imported/Gikan sa telepono',
+ randomTrack:'Pumili nang sapalaran/Shuffle pick/Pagpili og bisan asa',
+ samples:'Orasan,10 segundo,5 segundo,Tama,Mali,Raffle,Panalo/Clock,10 seconds,5 seconds,Correct,Wrong,Raffle,Victory/Orasan,10 segundos,5 segundos,Sakto,Sayop,Raffle,Daog',
+
  needPlayer:'Maglagay ng kahit isang pangalan./Add at least one contestant./Pagbutang og bisan usa ka ngalan.',
  repeatName:'May kapangalan. Dagdagan ng inisyal./Duplicate name. Add an initial./Nay kaparehong ngalan. Dugangi og inisyal.',
  longName:'Hanggang 40 karakter ang bawat pangalan./Use up to 40 characters per name./Hangtod 40 ka karakter matag ngalan.',

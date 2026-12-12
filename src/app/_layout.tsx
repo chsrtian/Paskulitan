@@ -1,3 +1,4 @@
+import {useAmbience} from '@/services/ambience';
 import { LilitaOne_400Regular, useFonts } from '@expo-google-fonts/lilita-one';
 import { SQLiteProvider } from 'expo-sqlite';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
@@ -54,7 +55,8 @@ export default function RootLayout() {
 
 function AppStack() {
   const reduced = useMotionReduced();
-  const { ready } = useSettings();
+  const { ready,settings } = useSettings();
+  useAmbience(ready,settings);
   if (!ready) return null;
   return (
     <Stack

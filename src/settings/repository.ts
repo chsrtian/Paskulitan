@@ -4,6 +4,9 @@ import { DEFAULT_LANGUAGE, isLanguage, type Language } from '@/i18n';
 
 export interface Settings {
   language: Language;
+  backgroundTrack:string;
+  backgroundEnabled:boolean;
+  backgroundVolume:number;
   musicVolume: number;
   fxVolume: number;
   soundEnabled: boolean;
@@ -15,6 +18,7 @@ export interface Settings {
 
 export const defaultSettings: Settings = {
   language: DEFAULT_LANGUAGE,
+  backgroundEnabled:true,backgroundTrack:'Silent Night',backgroundVolume:.2,
   musicVolume: 0.6,
   fxVolume: 0.8,
   soundEnabled: true,
@@ -30,6 +34,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
   return {
+    backgroundEnabled:bool(r.backgroundEnabled,r.musicVolume!==0),
+    backgroundTrack:typeof r.backgroundTrack==='string'?r.backgroundTrack:'Silent Night',
+    backgroundVolume:typeof r.backgroundVolume==='number' && r.backgroundVolume>=0 && r.backgroundVolume<=1?r.backgroundVolume:.2,
     musicVolume: typeof r.musicVolume === 'number' && r.musicVolume >= 0 && r.musicVolume <= 1 ? r.musicVolume : 0.6,
     fxVolume: typeof r.fxVolume === 'number' && r.fxVolume >= 0 && r.fxVolume <= 1 ? r.fxVolume : 0.8,
     language: isLanguage(r.language) ? r.language : defaultSettings.language,

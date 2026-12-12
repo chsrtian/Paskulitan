@@ -1,3 +1,4 @@
+import {useExclusiveMusic} from '@/services/ambience';
 import { router, Stack, usePreventRemove, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, View } from 'react-native';
@@ -66,6 +67,7 @@ export function Night({ kind }: { kind: Kind }) {
   const [now, setTime] = useState(0);
   const s = save?.state;
   const dance = isMusic(kind);
+  useExclusiveMusic(!!s && s.phase!=='final');
   const [musicError, warn] = useState(false);
   const second = useRef<number | undefined>(undefined);
   const queue = useRef(Promise.resolve());

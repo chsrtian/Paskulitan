@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Button } from '@/components/button';
+import {Library} from './night/library';
 import { playSound } from '@/services/audio';
 import { translate } from '@/i18n/night';
 import Constants from 'expo-constants';
@@ -17,6 +17,7 @@ import { colors, palette, radius, space, touch } from '@/theme';
 
 export function SettingsScreen() {
   const { d, f, lang } = useI18n();
+  const t=translate(lang);
   const { settings, update } = useSettings();
 
   return (
@@ -63,16 +64,12 @@ export function SettingsScreen() {
           value={settings.soundEnabled}
           onChange={(v) => update({ soundEnabled: v })}
         />
-        <Button
-          variant="secondary"
-          label={translate(lang)('preview')}
-          disabled={!settings.soundEnabled || !settings.fxVolume}
-          onPress={() => playSound('right')}
-        />
-        {(['musicVolume', 'fxVolume'] as const).map((key, i) => (
+        <ToggleRow label={t('background')} value={settings.backgroundEnabled} onChange={backgroundEnabled=>update({backgroundEnabled})}/>
+        <Library ambient/>
+        {(['backgroundVolume','musicVolume', 'fxVolume'] as const).map((key, i) => (
           <View key={key}>
             <Txt>
-              {{ fil: ['Musika', 'Mga tunog'], en: ['Music', 'Effects'], ceb: ['Musika', 'Mga tingog'] }[lang][i]}
+              {[t('background'),t('gameMusic'),{fil:'Mga tunog',en:'Effects',ceb:'Mga tingog'}[lang]][i]}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
               {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => (
@@ -86,6 +83,10 @@ export function SettingsScreen() {
             </View>
           </View>
         ))}
+        <Txt bold>{t('preview')}</Txt>
+        <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
+        {(['clock','urgent','rush','right','miss','fanfare','podium'] as const).map((name,i)=><Chip key={name} label={t('samples').split(',')[i]} selected={false} onPress={()=>playSound(name)}/>)}
+        </View>
         <ToggleRow
           label={d.settings.haptics}
           hint={d.settings.hapticsHint}

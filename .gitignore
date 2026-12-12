@@ -47,3 +47,5 @@ example
 coverage/
 
 /releases/*.apk
+
+__pycache__/

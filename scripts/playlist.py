@@ -32,9 +32,16 @@ rate = 32000
 dest = Path('assets/music')
 dest.mkdir(exist_ok=True)
 catalog = []
-credits = ['# Instrumental library', '', 'All recordings and arrangements are original Paskulitan renders from scripts/playlist.py. Project-owned for redistribution with this app. No samples or third-party attribution requirements. Track 01 uses the historical tune by James Pierpont (1857, public domain, see docs/PHASE_2_1_REFERENCES.md). AAC-LC mono M4A, 32 kHz, 96 kb/s. Durations in seconds before encoder padding.', '', '|File|Title|Composer|BPM|Seconds|','|---|---|---|---|---|']
+from carols import scores
+credits = ['# Paskulitan • instrumental library','','Arrangements and recordings made for Paskulitan by scripts/playlist.py and scripts/carols.py. No external samples. Distributed with the app. No additional recording attribution required. Historical melodies only, public domain for this Philippine test release. Original titles and local source links below. AAC-LC 32 kHz mono 96 kb/s. Durations before encoder padding.', '', '|File|Title|Music source|Arrangement|BPM|Seconds|','|---|---|---|---|---|---|']
 for index,(title,key,bpm,style,roots,A,B) in enumerate(charts):
     rng = np.random.default_rng(index)
+    previous=title
+    composer,link,styleName='Paskulitan','../scripts/playlist.py','Fiesta'
+    if index==0: composer,link,styleName='James Pierpont, 1857','https://blogs.loc.gov/music/2010/12/jingle-bells/','Plaza'
+    carol=0<index<=len(scores)
+    if carol:
+        title,composer,styleName,link,key,bpm,style,chart=scores[index-1]
     beat = 60/bpm
     buf = np.zeros(round(32*4*beat*rate))
     def add(time, signal):
@@ -49,44 +56,86 @@ for index,(title,key,bpm,style,roots,A,B) in enumerate(charts):
         if voice==0: y += .35*np.sin(1.003*x)
         if voice==2: y += .12*np.sin(4.01*x)*np.exp(-10*t)
         add(time,gain*y*(1-np.exp(-t/attack))*np.exp(-decay*t/duration)*np.clip((duration-t)/.042,0,1))
-    for bar in range(32):
-        section,b = divmod(bar,8)
-        root = int(roots[b])
-        start = bar*4*beat
-        phrase = (A if section in [0,3] else B).ljust(64,'.')
-        for j in range(8):
-            pos = b*8+j
-            when = start+(j/2+(.13 if style in [3,4] and j%2 else 0))*beat
-            if phrase[pos].isdigit():
-                length=1
-                while pos+length<64 and phrase[pos+length]=='.': length+=1
-                d=int(phrase[pos])
-                tone(when,d,0,min(1.25,beat*(length*.47+.18)),.32,(index+section)%4)
-                if section==3 or (section==1 and j==0):
-                    tone(when,d,-1,.47,.16,0)
-                    if j%2==0: tone(when,d+2,0,.46,.09,2)
-            if j in [[0,4,6],[0,3,5],[0,3,6],[0,4],[0,2,4,6],[0,5]][style]:
-                tone(when,root+(4 if j in [3,4,5] else 0),-2,.84*beat,.36,4)
-            if j in [[2,6],[1,4,7],[1,3,6],[2,5,7],[1,3,5,7],[0,3,6]][style]:
-                for m in range(3):
-                    tone(when+.013*m,root+2*m,-1,.54 if style!=5 else 1,.145,0 if section!=2 else 3)
-            if section in [2,3] and j in [1,3,5,7]:
-                tone(when,root+[0,2,4,2][j//2],0,.22,.082,0)
-            if section==2 and b<2: continue
-            t = np.arange(int(rate*.23))/rate
-            if j in [[0,2,4,6],[0,3,4],[0,3,5],[0,4],[0,4,6],[0,4]][style]:
-                add(when,.38*np.sin(2*np.pi*(65*t+2*(1-np.exp(-29*t))))*np.exp(-22*t)*np.minimum(t/.003,1))
-            noise = np.convolve(rng.normal(size=len(t)),[.18,.32,.32,.18],mode='same')
-            if j in [2,6] or (b==7 and j==7):
-                add(when,.153*(noise+.45*np.sin(2*np.pi*202*t))*np.exp(-25*t)*np.minimum(t/.002,1))
-            if j%2 or section==3:
-                add(when,.039*(noise+.4*np.sin(2*np.pi*1740*t))*np.exp(-39*t)*np.minimum(t/.005,1))
+    if carol:
+        degrees={**{str(d):d for d in range(10)},'v':-2,'b':-1,'a':10}
+        # Lower-case b in the upper register follows high mi.
+        cells=chart.split()
+        span=sum(len(cell)-1 for cell in cells)
+        passes=max(2,int(np.ceil(53/(span*beat/2))))
+        buf=np.zeros(round((passes*span/2+2)*beat*rate))
+        t=np.arange(int(rate*.21))/rate
+        kick=.36*np.sin(2*np.pi*(71*t+2*(1-np.exp(-32*t))))*np.exp(-21*t)*np.minimum(t/.003,1)
+        for verse in range(passes):
+            pos=0
+            for cell in cells:
+                root=int(cell[0])
+                for j,ch in enumerate(cell[1:]):
+                    when=(verse*span+pos)*beat/2
+                    if ch!='.':
+                        length=1
+                        while length+j+1<len(cell) and cell[j+length+1]=='.': length+=1
+                        d=11 if ch=='b' and 'a' in cell else degrees[ch]
+                        lead=([2,1,0,3,1,2][style]+verse)%4
+                        tone(when,d,0,beat*(length*.48+.18),.4,lead)
+                        if verse%2==1 or length>=4:
+                            tone(when+.017,d,-1,beat*(length*.45+.04),.16,0)
+                        if length>=3 and style!=5: tone(when,d+4,-1,.4,.082,2)
+                    if j==0 or pos%4==0:
+                        tone(when,root,-2,beat*.94,.26 if style==5 else .34,4)
+                    if j==0 or pos%4==2:
+                        for m in range(3):
+                            tone(when+.018*m,root+2*m,-1,beat*(1.65 if style==5 else .81),.094 if style==5 else .12,1 if style==5 else 0)
+                    if pos%2 and (verse or style in [3,4,5]):
+                        tone(when,root+[0,2,4,2][(pos//2)%4],0,beat*.58,.075,0)
+                    if style!=5:
+                        if pos%(6 if style in (3,4) else 4)==0 or (style==0 and pos%2==0):add(when,kick)
+                        noise=np.convolve(rng.normal(size=len(t)),[.2,.3,.3,.2],mode='same')
+                        back=pos%(6 if style in (3,4) else 4)==2
+                        if back or pos%2:
+                            add(when,(.13 if back else .044)*(noise+.27*np.sin(2*np.pi*(218 if back else 1640)*t))*np.exp(-30*t)*np.minimum(t/.003,1))
+                    pos+=1
+        for m in [1,3,5,8]: tone(when+beat*.5,m,-1,beat*1.9,.17,1)
+    else:
+        for bar in range(32):
+            section,b = divmod(bar,8)
+            root = int(roots[b])
+            start = bar*4*beat
+            phrase = (A if section in [0,3] else B).ljust(64,'.')
+            for j in range(8):
+                pos = b*8+j
+                when = start+(j/2+(.13 if style in [3,4] and j%2 else 0))*beat
+                if phrase[pos].isdigit():
+                    length=1
+                    while pos+length<64 and phrase[pos+length]=='.': length+=1
+                    d=int(phrase[pos])
+                    tone(when,d,0,min(1.25,beat*(length*.47+.18)),.32,(index+section)%4)
+                    if section==3 or (section==1 and j==0):
+                        tone(when,d,-1,.47,.16,0)
+                        if j%2==0: tone(when,d+2,0,.46,.09,2)
+                if j in [[0,4,6],[0,3,5],[0,3,6],[0,4],[0,2,4,6],[0,5]][style]:
+                    tone(when,root+(4 if j in [3,4,5] else 0),-2,.84*beat,.36,4)
+                if j in [[2,6],[1,4,7],[1,3,6],[2,5,7],[1,3,5,7],[0,3,6]][style]:
+                    for m in range(3):
+                        tone(when+.013*m,root+2*m,-1,.54 if style!=5 else 1,.145,0 if section!=2 else 3)
+                if section in [2,3] and j in [1,3,5,7]:
+                    tone(when,root+[0,2,4,2][j//2],0,.22,.082,0)
+                if section==2 and b<2: continue
+                t = np.arange(int(rate*.23))/rate
+                if j in [[0,2,4,6],[0,3,4],[0,3,5],[0,4],[0,4,6],[0,4]][style]:
+                    add(when,.38*np.sin(2*np.pi*(65*t+2*(1-np.exp(-29*t))))*np.exp(-22*t)*np.minimum(t/.003,1))
+                noise = np.convolve(rng.normal(size=len(t)),[.18,.32,.32,.18],mode='same')
+                if j in [2,6] or (b==7 and j==7):
+                    add(when,.153*(noise+.45*np.sin(2*np.pi*202*t))*np.exp(-25*t)*np.minimum(t/.002,1))
+                if j%2 or section==3:
+                    add(when,.039*(noise+.4*np.sin(2*np.pi*1740*t))*np.exp(-39*t)*np.minimum(t/.005,1))
     buf[round(.17*rate):] += .105*buf[:-round(.17*rate)]
     buf[-3200:] *= np.linspace(1,0,3200)
     buf *= min(.75/max(abs(buf.max()),abs(buf.min())),.125/np.sqrt(np.mean(buf**2)))
     file = f'{index+1:02d}.m4a'
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','1','-i','-','-threads','1','-c:a','aac','-b:a','96k',str(dest/file)],input=buf.astype('<f4').tobytes(),check=True)
-    credits.append(f"|{file}|{title}|{'Pierpont' if not index else 'Paskulitan'}|{bpm}|{128*beat:.2f}|")
-    catalog.append("{title:"+json.dumps(title)+", bpm:"+str(bpm)+", source:require('../../assets/music/"+file+"') as number}")
+    duration=len(buf)/rate
+    credits.append(f"|{file}|{title}|[{composer}]({link})|{styleName}|{bpm}|{duration:.2f}|")
+    print(index,title,round(duration),flush=True)
+    catalog.append("{title:"+json.dumps(title)+", previous:"+json.dumps(previous)+", mix:"+json.dumps(styleName)+", seconds:"+str(round(duration))+", bpm:"+str(bpm)+", source:require('../../assets/music/"+file+"') as number}")
 Path('assets/MUSIC.md').write_text('\n'.join(credits)+'\n',encoding='utf8')
 Path('src/services/playlist.ts').write_text('export const playlist = [\n'+',\n'.join(catalog)+'\n];\n',encoding='utf8')
